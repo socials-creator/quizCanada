@@ -1,4 +1,4 @@
-# Canada Map Quiz v1.1
+# Canada Map Quiz v1.2
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
@@ -8,3 +8,7 @@ Needs internet on first load (d3 and province outlines load from jsDelivr); late
 - Province outlines load from several public sources (with retry) and are simplified and cached on the device.
 - New game now says when the map could not load instead of doing nothing.
 - Removed the distance rings and answer circles; suburb maps use a plain 10 km square grid.
+
+## v1.2
+- Higher-contrast map colours in light and dark mode (distinct land, water, borders, found/missed colours).
+- Info panel (ⓘ) with how to play, modes, shortcuts, iPhone install tips, sources and credits, and a button to clear best scores.

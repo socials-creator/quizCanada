@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.1">
+<meta name="version" content="1.2">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#6e6e73;--line:#d8d8de;--red:#d52b1e;--ok:#2e9e5b;--bad:#d52b1e;--land:#e4e4ea;--land2:#cfd0d8;--water:#eaf3fb;--acc:#d52b1e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e10;--card:#1c1c1f;--ink:#f2f2f5;--mut:#9a9aa2;--line:#323238;--land:#34343c;--land2:#4a4a54;--water:#14202b;--ok:#3cc47a;--bad:#ff5a4d;--acc:#ff5a4d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e0e10;--card:#1c1c1f;--ink:#f2f2f5;--mut:#9a9aa2;--line:#323238;--land:#34343c;--land2:#4a4a54;--water:#14202b;--ok:#3cc47a;--bad:#ff5a4d;--acc:#ff5a4d;color-scheme:dark}
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#5f6368;--line:#d0d3da;--red:#d52b1e;--ok:#15803d;--bad:#c62828;--wrong:#d97706;--land:#f7f3e8;--land2:#e6dcc0;--edge:#7b8494;--gridc:#b6c3d4;--water:#cfe3f5;--acc:#d52b1e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d11;--card:#1a1d24;--ink:#f4f5f7;--mut:#a3a9b5;--line:#343a46;--ok:#34d399;--bad:#ff6b6b;--wrong:#fbbf24;--land:#4a566c;--land2:#64738f;--edge:#0b0f16;--gridc:#2c3a50;--water:#0a1320;--acc:#ff6b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0d11;--card:#1a1d24;--ink:#f4f5f7;--mut:#a3a9b5;--line:#343a46;--ok:#34d399;--bad:#ff6b6b;--wrong:#fbbf24;--land:#4a566c;--land2:#64738f;--edge:#0b0f16;--gridc:#2c3a50;--water:#0a1320;--acc:#ff6b6b;color-scheme:dark}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .shell{max-width:980px;margin:0 auto;padding:12px 14px 40px}
 header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px}
@@ -44,16 +44,16 @@ select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--l
 .prompt strong{display:block;font-size:22px}.prompt small{color:var(--mut)}
 .mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--water)}
 svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:none;cursor:crosshair}
-.pv{fill:var(--land);stroke:var(--card);stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
+.pv{fill:var(--land);stroke:var(--edge);stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
 .pv:hover{fill:var(--land2)}
-.ghost{pointer-events:none;stroke:var(--line)}.ghost:hover{fill:var(--land)}
-.pv.ok{fill:var(--ok)!important}.pv.bad{fill:var(--bad)!important}.pv.wrong{fill:#f0a030!important}
+.ghost{pointer-events:none}.ghost:hover{fill:var(--land)}
+.pv.ok{fill:var(--ok)!important}.pv.bad{fill:var(--bad)!important}.pv.wrong{fill:var(--wrong)!important}
 .rev{fill-opacity:.18;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
 .rev.ok{fill:var(--ok);stroke:var(--ok)}.rev.bad{fill:var(--bad);stroke:var(--bad)}
-.dot{pointer-events:none;stroke:#fff;stroke-width:1px;vector-effect:non-scaling-stroke}
-.dot.ok{fill:var(--ok)}.dot.bad{fill:var(--bad)}.dot.ctr{fill:var(--ink)}
-.grid{fill:none;stroke:var(--line);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
-.tx{fill:var(--mut);font-size:11px;pointer-events:none}
+.dot{pointer-events:none;stroke:var(--card);stroke-width:1px;vector-effect:non-scaling-stroke}
+.dot.ok{fill:var(--ok)}.dot.bad{fill:var(--bad)}.dot.ctr{fill:var(--acc)}
+.grid{fill:none;stroke:var(--gridc);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
+.tx{fill:var(--ink);opacity:.75;font-size:11px;pointer-events:none}
 .zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px}
 .foot{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:13px;margin-top:8px}
@@ -62,13 +62,18 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 .rc h2{margin:6px 0}.rc .big{font-size:38px;font-weight:800;margin:6px 0 0}.rc .btn{margin:6px 4px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:30}
 .err{padding:18px;color:var(--bad)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:25;overflow-y:auto;padding:16px 18px 40px;box-sizing:border-box;padding-top:max(16px,env(safe-area-inset-top,0px))}
+.drawer h2{margin:4px 0 8px}.drawer h3{margin:20px 0 6px;font-size:15px}.drawer p,.drawer li{font-size:14px;color:var(--ink)}.drawer ul{padding-left:18px;margin:6px 0}.drawer a{color:var(--acc)}
+.drawer .x{position:absolute;top:12px;right:14px}.drawer .note{color:var(--mut);font-size:12px}.drawer kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--card);font-size:12px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:24}
+.topbtns{display:flex;gap:8px}
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
   <div class="brand" id="brand"><span id="brandmark"></span><span>Canada Map Quiz</span></div>
-  <div><button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button></div>
+  <div class="topbtns"><button class="icon-btn" id="info" aria-label="Open information">ⓘ</button><button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button></div>
 </header>
 
 <section id="home">
@@ -105,6 +110,35 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 </section>
 </div>
 
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer hidden" id="drawer" aria-label="Information">
+<button class="icon-btn x" id="dclose" aria-label="Close information">✕</button>
+<span class="eyebrow">Canada Map Quiz</span><h2>How to play</h2>
+<p>Read the challenge card, then tap the matching place on the map. Pinch or use the + / − buttons to zoom and drag to pan, which helps with small places like Prince Edward Island.</p>
+<ul><li>A correct tap turns the place green (or drops a green dot).</li><li>A wrong tap or a skip counts as a miss, and the right answer is revealed in red.</li><li>A round ends when everything is found or after <b>5 misses</b>.</li><li>Your time and score are shown at the end. Your best score for each mode (and each city) is saved on this device.</li></ul>
+<h3>Modes</h3>
+<ul>
+<li><b>Provinces &amp; Territories:</b> 10 provinces and 3 territories, shown with their 2-letter codes (for example Ontario (ON)).</li>
+<li><b>Suburbs:</b> choose one of the 10 most populous cities, then tap where each suburb or neighbourhood is. There is no street map: you see a grid of 10 km squares with downtown marked, north is up. A tap counts if it is within about 10% of the map’s half-height of the real spot (3.5 to 5 km).</li>
+<li><b>Airports:</b> 10 major airports (Toronto, Vancouver, Montréal, Calgary, Edmonton, Ottawa, Winnipeg, Halifax, Québec City, St. John’s). A tap counts within 170 km of the airport.</li></ul>
+<h3>Shortcuts</h3>
+<p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> open a mode · <kbd>N</kbd> new game · <kbd>S</kbd> skip · <kbd>M</kbd> menu · <kbd>I</kbd> this panel · <kbd>Esc</kbd> close</p>
+<h3>Use it on iPhone</h3>
+<p>Open the page in Safari, tap Share, then <b>Add to Home Screen</b>. It needs internet the first time; afterwards the map and app are cached and can work offline.</p>
+<h3>Sources and credits</h3>
+<ul>
+<li>Province and territory outlines: open GeoJSON from the <a href="https://github.com/codeforamerica/click_that_hood" target="_blank" rel="noopener">click_that_hood</a> project, with the amCharts low-resolution Canada geodata as a fallback. The shapes are simplified in your browser.</li>
+<li>Maps are drawn with <a href="https://d3js.org" target="_blank" rel="noopener">D3.js</a> (served by jsDelivr).</li>
+<li>City ranking: the 10 most populous Canadian cities by city population, Statistics Canada 2021 Census.</li>
+<li>Airport and suburb positions were entered by hand from general knowledge and can be off by a kilometre or two.</li>
+<li>App icon: made from the supplied Canadian flag SVG.</li></ul>
+<h3>Notes</h3>
+<p class="note">This is an educational pointing game, not a survey-grade map. Outlines are simplified and tiny islands are left out. Names follow common English usage.</p>
+<h3>Your data</h3>
+<p class="note">Best scores and the cached outlines stay in this browser only.</p>
+<button class="btn sec" id="resetbest">Clear my best scores</button>
+<p class="note" style="margin-top:18px">Canada Map Quiz · v1.2</p>
+</aside>
 <div class="overlay hidden" id="ov"><div class="card rc">
   <div style="font-size:42px" id="ri">🎉</div><span class="eyebrow">Round complete</span><h2 id="rt">Well played!</h2>
   <div class="big" id="rs"></div><div style="color:var(--mut)" id="rtm"></div>
@@ -358,9 +392,17 @@ function finish(){
 }
 $("#new").onclick=newGame;$("#again").onclick=newGame;$("#close").onclick=()=>$("#ov").classList.add("hidden");
 
+
+/* ---------- info drawer ---------- */
+function drawer(open){$("#drawer").classList.toggle("hidden",!open);$("#scrim").classList.toggle("hidden",!open)}
+$("#info").onclick=()=>drawer(true);$("#dclose").onclick=()=>drawer(false);$("#scrim").onclick=()=>drawer(false);
+$("#resetbest").onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("cmq-best-")).forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(mem).filter(k=>k.startsWith("cmq-best-")).forEach(k=>delete mem[k]);if(mode)showBest();toast("Best scores cleared")};
+
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
+  if(k==="i"){drawer(true);return}
+  if(k==="escape"){drawer(false);$("#ov").classList.add("hidden");return}
   if(!mode){const m={1:"prov",2:"sub",3:"air"}[k];if(m)openMode(m);return}
   if(k==="n")newGame();else if(k==="s")answer(false,null,true);else if(k==="m")goHome();else if(k==="escape")$("#ov").classList.add("hidden");
 });
