@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Canada Map Quiz</title>
+<meta name="version" content="1.0">
+<meta name="theme-color" content="#d52b1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Canada Quiz">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#6e6e73;--line:#d8d8de;--red:#d52b1e;--ok:#2e9e5b;--bad:#d52b1e;--land:#e4e4ea;--land2:#cfd0d8;--water:#eaf3fb;--acc:#d52b1e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0e10;--card:#1c1c1f;--ink:#f2f2f5;--mut:#9a9aa2;--line:#323238;--land:#34343c;--land2:#4a4a54;--water:#14202b;--ok:#3cc47a;--bad:#ff5a4d;--acc:#ff5a4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0e10;--card:#1c1c1f;--ink:#f2f2f5;--mut:#9a9aa2;--line:#323238;--land:#34343c;--land2:#4a4a54;--water:#14202b;--ok:#3cc47a;--bad:#ff5a4d;--acc:#ff5a4d;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.shell{max-width:980px;margin:0 auto;padding:12px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;cursor:pointer}
+.brand svg{width:34px;height:34px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:600;background:var(--red);color:#fff}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.icon-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:38px;height:38px;font-size:17px}
+.hero h1{margin:6px 0 2px;font-size:28px}.hero p{margin:0 0 14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.menu{display:grid;gap:10px}
+.mcard{display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;width:100%}
+.mcard .ic{font-size:28px}.mcard strong{display:block;font-size:17px}.mcard small{color:var(--mut)}.mcard .ch{margin-left:auto;color:var(--mut);font-size:22px}
+.tip{color:var(--mut);font-size:13px;margin-top:14px}
+.hidden{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bar .title{font-weight:700;font-size:18px}
+select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:200px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stats div{padding:8px 10px;text-align:center}.stats small{display:block;color:var(--mut);font-size:12px}.stats strong{font-size:18px;font-variant-numeric:tabular-nums}
+.prompt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:10px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.prompt strong{display:block;font-size:22px}.prompt small{color:var(--mut)}
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--water)}
+svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:none;cursor:crosshair}
+.pv{fill:var(--land);stroke:var(--card);stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
+.pv:hover{fill:var(--land2)}
+.ghost{pointer-events:none;stroke:var(--line)}.ghost:hover{fill:var(--land)}
+.pv.ok{fill:var(--ok)!important}.pv.bad{fill:var(--bad)!important}.pv.wrong{fill:#f0a030!important}
+.rev{fill-opacity:.18;stroke-width:1.5px;vector-effect:non-scaling-stroke;pointer-events:none}
+.rev.ok{fill:var(--ok);stroke:var(--ok)}.rev.bad{fill:var(--bad);stroke:var(--bad)}
+.dot{pointer-events:none;stroke:#fff;stroke-width:1px;vector-effect:non-scaling-stroke}
+.dot.ok{fill:var(--ok)}.dot.bad{fill:var(--bad)}.dot.ctr{fill:var(--ink)}
+.grid{fill:none;stroke:var(--line);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
+.tx{fill:var(--mut);font-size:11px;pointer-events:none}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.foot{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:13px;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.rc{max-width:340px;width:100%;padding:24px;text-align:center}
+.rc h2{margin:6px 0}.rc .big{font-size:38px;font-weight:800;margin:6px 0 0}.rc .btn{margin:6px 4px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:30}
+.err{padding:18px;color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand" id="brand"><span id="brandmark"></span><span>Canada Map Quiz</span></div>
+  <div><button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button></div>
+</header>
+
+<section id="home">
+  <div class="hero"><h1>Pick a mode</h1><p>Learn Canada’s geography one map at a time.</p></div>
+  <nav class="menu">
+    <button class="card mcard" data-mode="prov"><span class="ic">🗺️</span><span><strong>Provinces &amp; Territories</strong><small>Find all 10 provinces and 3 territories</small></span><span class="ch">›</span></button>
+    <button class="card mcard" data-mode="sub"><span class="ic">🏘️</span><span><strong>Suburbs</strong><small>Place the suburbs of Canada’s 10 most populous cities</small></span><span class="ch">›</span></button>
+    <button class="card mcard" data-mode="air"><span class="ic">✈️</span><span><strong>Airports</strong><small>Tap the location of 10 major airports</small></span><span class="ch">›</span></button>
+  </nav>
+  <p class="tip">Tip: press 1–3 to open a mode. Best scores stay on this device when your browser allows it.</p>
+</section>
+
+<section id="game" class="hidden">
+  <div class="bar">
+    <button class="btn sec" id="back">‹ Menu</button><span class="title" id="mtitle"></span>
+    <select id="city" class="hidden" aria-label="Choose a city"></select>
+    <button class="btn" id="new">New game</button>
+  </div>
+  <div class="stats">
+    <div class="card"><small>Found</small><strong id="sf">0</strong></div>
+    <div class="card"><small>Missed</small><strong id="sm">0 / 5</strong></div>
+    <div class="card"><small>Remaining</small><strong id="sr">0</strong></div>
+    <div class="card"><small>Time</small><strong id="st">0:00</strong></div>
+  </div>
+  <div class="card prompt">
+    <div><span class="eyebrow" id="pk">Find this region</span><strong id="pn">Press New game</strong><small id="ph"></small></div>
+    <button class="btn sec" id="skip" disabled>Skip →</button>
+  </div>
+  <div class="mapbox">
+    <svg id="map" viewBox="0 0 900 620" role="img" aria-label="Interactive map"></svg>
+    <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zr" aria-label="Reset view">⤾</button><button id="zo" aria-label="Zoom out">−</button></div>
+  </div>
+  <div class="foot"><span id="msg">Choose New game to begin</span><span id="best"></span></div>
+</section>
+</div>
+
+<div class="overlay hidden" id="ov"><div class="card rc">
+  <div style="font-size:42px" id="ri">🎉</div><span class="eyebrow">Round complete</span><h2 id="rt">Well played!</h2>
+  <div class="big" id="rs"></div><div style="color:var(--mut)" id="rtm"></div>
+  <button class="btn" id="again">Play again</button><button class="btn sec" id="close">Close</button>
+</div></div>
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>
+"use strict";
+/* ---------- icon (from the supplied flag SVG) ---------- */
+const LEAF="M4890 4430l-45-863a95 95 0 01111-98l859 151-116-320a65 65 0 0120-73l941-762-212-99a65 65 0 01-34-79l186-572-542 115a65 65 0 01-73-38l-105-247-423 454a65 65 0 01-111-57l204-1052-327 189a65 65 0 01-91-27l-332-652-332 652a65 65 0 01-91 27l-327-189 204 1052a65 65 0 01-111 57l-423-454-105 247a65 65 0 01-73 38l-542-115 186 572a65 65 0 01-34 79l-212 99 941 762a65 65 0 0120 73l-116 320 859-151a95 95 0 01111 98l-45 863z";
+const ICON='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 6000"><rect width="6000" height="6000" rx="1300" fill="#d52b1e"/><g transform="translate(3000 3000) scale(.78) translate(-4800 -2215)"><path fill="#fff" d="'+LEAF+'"/></g></svg>';
+document.getElementById("brandmark").innerHTML=ICON;
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ---------- data ---------- */
+const PR={AB:"Alberta",BC:"British Columbia",MB:"Manitoba",NB:"New Brunswick",NL:"Newfoundland and Labrador",NS:"Nova Scotia",NT:"Northwest Territories",NU:"Nunavut",ON:"Ontario",PE:"Prince Edward Island",QC:"Quebec",SK:"Saskatchewan",YT:"Yukon"};
+const TERR=["NT","NU","YT"];
+const AIR=[ // name, IATA, place, [lon,lat]
+["Toronto Pearson Int’l","YYZ","Mississauga, ON",[-79.631,43.677]],
+["Vancouver Int’l","YVR","Richmond, BC",[-123.184,49.195]],
+["Montréal–Trudeau Int’l","YUL","Montréal, QC",[-73.741,45.470]],
+["Calgary Int’l","YYC","Calgary, AB",[-114.020,51.114]],
+["Edmonton Int’l","YEG","Leduc County, AB",[-113.580,53.310]],
+["Ottawa Macdonald–Cartier Int’l","YOW","Ottawa, ON",[-75.669,45.323]],
+["Winnipeg Richardson Int’l","YWG","Winnipeg, MB",[-97.239,49.910]],
+["Halifax Stanfield Int’l","YHZ","Enfield, NS",[-63.509,44.881]],
+["Québec City Jean Lesage Int’l","YQB","Québec City, QC",[-71.393,46.789]],
+["St. John’s Int’l","YYT","St. John’s, NL",[-52.752,47.619]]];
+const AIR_R=170; // tap radius, km
+const CITIES={ // top 10 by city population (2021 census); suburb: name, lat, lon
+"Toronto":{c:[-79.383,43.653],V:35,s:[["Scarborough",43.773,-79.257],["Etobicoke",43.654,-79.567],["North York",43.761,-79.411],["East York",43.690,-79.328],["Rexdale",43.730,-79.598],["Don Mills",43.735,-79.346]]},
+"Montréal":{c:[-73.567,45.502],V:35,s:[["Laval",45.607,-73.712],["Longueuil",45.531,-73.518],["Verdun",45.459,-73.571],["Lachine",45.442,-73.676],["Saint-Laurent",45.508,-73.683],["Brossard",45.467,-73.466],["Westmount",45.487,-73.600]]},
+"Calgary":{c:[-114.057,51.045],V:50,s:[["Airdrie",51.292,-114.014],["Cochrane",51.189,-114.467],["Chestermere",51.037,-113.823],["Okotoks",50.726,-113.975],["Bowness",51.087,-114.206],["Mahogany",50.890,-113.950]]},
+"Ottawa":{c:[-75.697,45.421],V:35,s:[["Kanata",45.308,-75.898],["Orléans",45.476,-75.514],["Barrhaven",45.272,-75.737],["Nepean",45.335,-75.727],["Gatineau",45.477,-75.701],["Stittsville",45.257,-75.920]]},
+"Edmonton":{c:[-113.491,53.546],V:50,s:[["St. Albert",53.630,-113.626],["Sherwood Park",53.541,-113.296],["Leduc",53.259,-113.549],["Spruce Grove",53.545,-113.900],["Fort Saskatchewan",53.713,-113.213],["Beaumont",53.355,-113.414]]},
+"Mississauga":{c:[-79.644,43.589],V:35,s:[["Port Credit",43.555,-79.585],["Streetsville",43.585,-79.710],["Malton",43.703,-79.636],["Meadowvale",43.592,-79.752],["Erin Mills",43.553,-79.700],["Clarkson",43.511,-79.634]]},
+"Winnipeg":{c:[-97.139,49.895],V:35,s:[["St. Boniface",49.884,-97.108],["Transcona",49.890,-96.990],["Charleswood",49.865,-97.270],["St. Vital",49.838,-97.113],["Fort Garry",49.800,-97.150],["East Kildonan",49.930,-97.070]]},
+"Vancouver":{c:[-123.121,49.283],V:35,s:[["Burnaby",49.249,-122.980],["Richmond",49.166,-123.134],["North Vancouver",49.320,-123.073],["Surrey",49.190,-122.849],["New Westminster",49.207,-122.911],["Coquitlam",49.283,-122.793],["West Vancouver",49.328,-123.160]]},
+"Brampton":{c:[-79.762,43.731],V:35,s:[["Bramalea",43.714,-79.718],["Castlemore",43.795,-79.690],["Heart Lake",43.760,-79.800],["Mount Pleasant",43.682,-79.820],["Snelgrove",43.780,-79.840],["Springdale",43.740,-79.700]]},
+"Hamilton":{c:[-79.869,43.256],V:35,s:[["Dundas",43.267,-79.954],["Ancaster",43.226,-79.987],["Stoney Creek",43.216,-79.766],["Waterdown",43.334,-79.890],["Burlington",43.325,-79.800],["Binbrook",43.157,-79.800]]}
+};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const W=900,H=620,MAXMISS=5;
+const km=(a,b)=>d3.geoDistance(a,b)*6371;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const mem={};
+const store={get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hidden"),1800)}
+
+/* ---------- theme ---------- */
+$("#theme").onclick=()=>{const r=document.documentElement,dark=matchMedia("(prefers-color-scheme:dark)").matches;const cur=r.dataset.theme||(dark?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark"};
+
+/* ---------- map ---------- */
+const svg=d3.select("#map");
+const gz=svg.append("g"),gBase=gz.append("g"),gRev=gz.append("g"),gDot=gz.append("g");
+let K=1,FEATS=[],projNat=null,proj=null,zoomed=null;
+const zoom=d3.zoom().scaleExtent([1,40]).on("zoom",e=>{
+  K=e.transform.k;gz.attr("transform",e.transform);
+  gz.selectAll("[data-r]").attr("r",function(){return this.dataset.r/K});
+  gz.selectAll(".tx").style("font-size",(11/K)+"px");
+});
+svg.call(zoom);
+$("#zi").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.6);
+$("#zo").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.6);
+$("#zr").onclick=()=>svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity);
+function resetZoom(){svg.call(zoom.transform,d3.zoomIdentity)}
+
+/* Province outlines: amCharts low-res geodata, loaded as a script from jsDelivr */
+const GEO_SRC=["@amcharts/amcharts4-geodata@4.1.31/dist/script/canadaLow.js","@amcharts/amcharts4-geodata@4.1.28/dist/script/canadaLow.js","@amcharts/amcharts4-geodata@4.1.28/canadaLow.js"];
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/"+u;s.onload=res;s.onerror=()=>rej(new Error(u));document.head.appendChild(s)})}
+async function loadGeo(){
+  window.exports=window.exports||{};
+  for(const u of GEO_SRC){
+    try{await loadScript(u)}catch(e){continue}
+    const g=window.am4geodata_canadaLow||(window.exports&&window.exports.default);
+    if(g&&g.features)return g;
+  }
+  throw new Error("geo");
+}
+function codeOf(p){const c=String(p.id||"").replace("CA-","");if(PR[c])return c;return Object.keys(PR).find(k=>PR[k].toLowerCase()===String(p.name||"").toLowerCase())}
+const geoReady=loadGeo().then(g=>{
+  FEATS=g.features.map(f=>({...f,code:codeOf(f.properties)})).filter(f=>f.code);
+  if(FEATS.length<10)throw new Error("geo");
+  projNat=d3.geoConicConformal().parallels([49,77]).rotate([92,0]).fitExtent([[10,10],[W-10,H-10]],{type:"FeatureCollection",features:FEATS});
+});
+geoReady.catch(()=>{});
+
+/* ---------- game state ---------- */
+let mode=null,G=null,timer=null,city=null;
+const TITLES={prov:"Provinces & Territories",sub:"Suburbs",air:"Airports"};
+
+function bestKey(){return "cmq-best-"+mode+(mode==="sub"?"-"+city:"")}
+function showBest(){const b=store.get(bestKey());$("#best").textContent=b?"Best: "+b.f+" / "+b.n+" · "+fmt(b.t):"No completed rounds yet"}
+
+function openMode(m){
+  mode=m;stopTimer();G=null;
+  $("#home").classList.add("hidden");$("#game").classList.remove("hidden");
+  $("#mtitle").textContent=TITLES[m];
+  const sel=$("#city");
+  if(m==="sub"){
+    sel.classList.remove("hidden");
+    sel.innerHTML='<option value="">Choose a city…</option>'+Object.keys(CITIES).map((c,i)=>'<option value="'+c+'">'+(i+1)+". "+c+"</option>").join("");
+    city=null;
+  }else sel.classList.add("hidden");
+  idle();drawBase();showBest();
+}
+function idle(){
+  $("#sf").textContent=0;$("#sm").textContent="0 / "+MAXMISS;$("#st").textContent="0:00";
+  $("#sr").textContent={prov:13,air:AIR.length,sub:city?CITIES[city].s.length:"–"}[mode];
+  $("#pk").textContent="Find this region";$("#pn").textContent="Press New game";$("#ph").textContent="";
+  $("#skip").disabled=true;$("#msg").textContent=mode==="sub"&&!city?"Choose a city, then New game":"Choose New game to begin";
+}
+$("#city").onchange=e=>{city=e.target.value||null;stopTimer();G=null;idle();drawBase();showBest()};
+$("#back").onclick=goHome;
+function goHome(){stopTimer();G=null;mode=null;$("#game").classList.add("hidden");$("#home").classList.remove("hidden");$("#ov").classList.add("hidden")}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>openMode(b.dataset.mode));
+$("#brand").onclick=goHome;
+
+/* draw the static base for the current mode */
+async function drawBase(){
+  gBase.selectAll("*").remove();gRev.selectAll("*").remove();gDot.selectAll("*").remove();resetZoom();
+  if(mode==="sub"){
+    if(!city){proj=null;gBase.append("text").attr("class","tx").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").style("font-size","15px").text("Choose a city to see its map area");return}
+    const c=CITIES[city];
+    proj=d3.geoAzimuthalEquidistant().rotate([-c.c[0],-c.c[1]]).translate([W/2,H/2]).scale((H/2)/(c.V/6371)).clipAngle(90);
+    const p=d3.geoPath(proj);
+    for(let r=10;r<=c.V*1.6;r+=10){
+      const circ=d3.geoCircle().center(c.c).radius(r/111.195).precision(2)();
+      gBase.append("path").attr("class","grid").attr("d",p(circ));
+      const q=proj(d3.geoDestination?c.c:c.c);
+      gBase.append("text").attr("class","tx").attr("x",W/2+(r/c.V)*(H/2)+3).attr("y",H/2-3).text(r+" km");
+    }
+    gBase.append("line").attr("class","grid").attr("x1",0).attr("x2",W).attr("y1",H/2).attr("y2",H/2);
+    gBase.append("line").attr("class","grid").attr("x1",W/2).attr("x2",W/2).attr("y1",0).attr("y2",H);
+    gBase.append("text").attr("class","tx").attr("x",W/2+6).attr("y",16).text("N ↑");
+    gDot.append("circle").attr("class","dot ctr mk").attr("data-r",6).attr("r",6).attr("cx",W/2).attr("cy",H/2);
+    gDot.append("text").attr("class","tx").attr("x",W/2+9).attr("y",H/2+16).style("fill","var(--ink)").text("Downtown "+city);
+    return;
+  }
+  try{await geoReady}catch(e){gBase.append("text").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").attr("fill","var(--bad)").text("Couldn’t load the Canada outline. Check your connection and reload.");return}
+  proj=projNat;const p=d3.geoPath(proj);
+  gBase.selectAll("path").data(FEATS).join("path").attr("class",mode==="prov"?"pv":"pv ghost").attr("data-id",d=>d.code).attr("d",p)
+    .on("click",(e,d)=>{if(mode==="prov"&&G&&!G.lock)answer(d.code===G.cur.id,d.code)});
+}
+
+/* ---------- rounds ---------- */
+function buildItems(){
+  if(mode==="prov")return Object.keys(PR).map(c=>({id:c,name:PR[c]+" ("+c+")",short:PR[c],kind:TERR.includes(c)?"Territory":"Province"}));
+  if(mode==="air")return AIR.map(a=>({id:a[1],name:a[0]+" ("+a[1]+")",short:a[0],ll:a[3],R:AIR_R,where:a[2]}));
+  const c=CITIES[city];return c.s.map(s=>({id:s[0],name:s[0],short:s[0],ll:[s[2],s[1]],R:Math.max(3,c.V*0.1)}));
+}
+async function newGame(){
+  if(!mode)return;
+  if(mode==="sub"&&!city){toast("Choose a city first");return}
+  await drawBase();
+  if(!proj)return;
+  const items=shuffle(buildItems());
+  G={items,i:0,found:0,miss:0,t0:Date.now(),lock:false,done:false,cur:items[0]};
+  $("#sf").textContent=0;$("#sm").textContent="0 / "+MAXMISS;$("#sr").textContent=items.length;$("#st").textContent="0:00";
+  $("#skip").disabled=false;$("#ov").classList.add("hidden");
+  stopTimer();timer=setInterval(()=>{if(G&&!G.done)$("#st").textContent=fmt(Math.floor((Date.now()-G.t0)/1000))},250);
+  showPrompt();
+}
+function showPrompt(){
+  const t=G.cur;
+  $("#pk").textContent=mode==="prov"?"Find this "+t.kind.toLowerCase():mode==="air"?"Find this airport":"Find this suburb of "+city;
+  $("#pn").textContent=t.name;
+  $("#ph").textContent=mode==="prov"?"Tap the matching province or territory.":"Tap its location · within "+Math.round(t.R)+" km counts.";
+  $("#msg").textContent="Round in progress";
+}
+function stopTimer(){clearInterval(timer);timer=null}
+
+function reveal(t,cls){
+  if(mode==="prov"){gBase.select('[data-id="'+t.id+'"]').classed("ok",cls==="ok").classed("bad",cls==="bad");return}
+  const p=d3.geoPath(proj),circ=d3.geoCircle().center(t.ll).radius(t.R/111.195).precision(2)();
+  gRev.append("path").attr("class","rev "+cls).attr("d",p(circ));
+  const [x,y]=proj(t.ll);
+  gDot.append("circle").attr("class","dot mk "+cls).attr("data-r",5).attr("r",5/K).attr("cx",x).attr("cy",y);
+  gDot.append("text").attr("class","tx").style("font-size",(11/K)+"px").style("fill","var(--ink)").attr("x",x+7/K).attr("y",y-7/K).text(mode==="air"?t.id:t.short);
+}
+function answer(ok,tapped,skipped){
+  if(!G||G.done||G.lock)return;
+  const t=G.cur;
+  if(ok){G.found++;reveal(t,"ok");$("#msg").textContent="✓ "+t.short+(t.where?" — "+t.where:"")}
+  else{
+    G.miss++;reveal(t,"bad");
+    if(mode==="prov"&&tapped&&!skipped){
+      const el=gBase.select('[data-id="'+tapped+'"]').classed("wrong",true);setTimeout(()=>el.classed("wrong",false),700);
+      $("#msg").textContent="✗ That was "+PR[tapped]+". The answer was "+t.short+".";
+    }else $("#msg").textContent=(skipped?"Skipped — ":"✗ Missed — ")+t.short+(t.where?" is at "+t.where:"")+".";
+  }
+  $("#sf").textContent=G.found;$("#sm").textContent=G.miss+" / "+MAXMISS;
+  G.i++;$("#sr").textContent=Math.max(0,G.items.length-G.i);
+  if(G.miss>=MAXMISS||G.i>=G.items.length){finish();return}
+  G.cur=G.items[G.i];showPrompt();
+}
+svg.on("click",e=>{
+  if(!G||G.done||mode==="prov"||!proj)return;
+  const [x,y]=d3.pointer(e,gz.node()),ll=proj.invert([x,y]);
+  if(!ll||isNaN(ll[0]))return;
+  const t=G.cur;answer(km(ll,t.ll)<=t.R);
+});
+$("#skip").onclick=()=>answer(false,null,true);
+
+function finish(){
+  G.done=true;stopTimer();$("#skip").disabled=true;
+  const t=Math.floor((Date.now()-G.t0)/1000),n=G.items.length,f=G.found,all=f===n;
+  $("#st").textContent=fmt(t);
+  const b=store.get(bestKey());
+  if(!b||f>b.f||(f===b.f&&t<b.t))store.set(bestKey(),{f,n,t});
+  showBest();
+  $("#ri").textContent=all?"🎉":G.miss>=MAXMISS?"🍁":"👏";
+  $("#rt").textContent=all?"Perfect round!":G.miss>=MAXMISS?"Five misses — round over":"Well played!";
+  $("#rs").textContent=f+" / "+n;$("#rtm").textContent="Time "+fmt(t);
+  setTimeout(()=>$("#ov").classList.remove("hidden"),700);
+}
+$("#new").onclick=newGame;$("#again").onclick=newGame;$("#close").onclick=()=>$("#ov").classList.add("hidden");
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey)return;
+  const k=e.key.toLowerCase();
+  if(!mode){const m={1:"prov",2:"sub",3:"air"}[k];if(m)openMode(m);return}
+  if(k==="n")newGame();else if(k==="s")answer(false,null,true);else if(k==="m")goHome();else if(k==="escape")$("#ov").classList.add("hidden");
+});
+</script>
+</body>
+</html>
