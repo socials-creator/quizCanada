@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.2">
+<meta name="version" content="1.3">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -80,8 +80,11 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
   <div class="hero"><h1>Pick a mode</h1><p>Learn Canada’s geography one map at a time.</p></div>
   <nav class="menu">
     <button class="card mcard" data-mode="prov"><span class="ic">🗺️</span><span><strong>Provinces &amp; Territories</strong><small>Find all 10 provinces and 3 territories</small></span><span class="ch">›</span></button>
+    <!-- Suburbs mode is switched off for now (code kept in the script):
     <button class="card mcard" data-mode="sub"><span class="ic">🏘️</span><span><strong>Suburbs</strong><small>Place the suburbs of Canada’s 10 most populous cities</small></span><span class="ch">›</span></button>
-    <button class="card mcard" data-mode="air"><span class="ic">✈️</span><span><strong>Airports</strong><small>Tap the location of 10 major airports</small></span><span class="ch">›</span></button>
+    -->
+    <button class="card mcard" data-mode="cap"><span class="ic">📍</span><span><strong>Capitals</strong><small>Place Ottawa and all 13 provincial and territorial capitals</small></span><span class="ch">›</span></button>
+    <button class="card mcard" data-mode="air"><span class="ic">✈️</span><span><strong>Airports</strong><small>Tap the location of 15 major airports</small></span><span class="ch">›</span></button>
   </nav>
   <p class="tip">Tip: press 1–3 to open a mode. Best scores stay on this device when your browser allows it.</p>
 </section>
@@ -119,8 +122,9 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <h3>Modes</h3>
 <ul>
 <li><b>Provinces &amp; Territories:</b> 10 provinces and 3 territories, shown with their 2-letter codes (for example Ontario (ON)).</li>
-<li><b>Suburbs:</b> choose one of the 10 most populous cities, then tap where each suburb or neighbourhood is. There is no street map: you see a grid of 10 km squares with downtown marked, north is up. A tap counts if it is within about 10% of the map’s half-height of the real spot (3.5 to 5 km).</li>
-<li><b>Airports:</b> 10 major airports (Toronto, Vancouver, Montréal, Calgary, Edmonton, Ottawa, Winnipeg, Halifax, Québec City, St. John’s). A tap counts within 170 km of the airport.</li></ul>
+<!-- <li><b>Suburbs:</b> choose one of the 10 most populous cities, then tap where each suburb or neighbourhood is. There is no street map: you see a grid of 10 km squares with downtown marked, north is up. A tap counts if it is within about 10% of the map’s half-height of the real spot (3.5 to 5 km).</li> -->
+<li><b>Capitals:</b> Ottawa plus the 13 provincial and territorial capitals. You see only the city name; the province or territory is shown after you answer. A tap counts within 100 km of the city.</li>
+<li><b>Airports:</b> 15 major airports (Toronto, Vancouver, Montréal, Calgary, Edmonton, Ottawa, Winnipeg, Halifax, Québec City, St. John’s, Saskatoon, Regina, Moncton, Whitehorse and Iqaluit). A tap counts within 100 km of the airport.</li></ul>
 <h3>Shortcuts</h3>
 <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> open a mode · <kbd>N</kbd> new game · <kbd>S</kbd> skip · <kbd>M</kbd> menu · <kbd>I</kbd> this panel · <kbd>Esc</kbd> close</p>
 <h3>Use it on iPhone</h3>
@@ -129,15 +133,14 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <ul>
 <li>Province and territory outlines: open GeoJSON from the <a href="https://github.com/codeforamerica/click_that_hood" target="_blank" rel="noopener">click_that_hood</a> project, with the amCharts low-resolution Canada geodata as a fallback. The shapes are simplified in your browser.</li>
 <li>Maps are drawn with <a href="https://d3js.org" target="_blank" rel="noopener">D3.js</a> (served by jsDelivr).</li>
-<li>City ranking: the 10 most populous Canadian cities by city population, Statistics Canada 2021 Census.</li>
-<li>Airport and suburb positions were entered by hand from general knowledge and can be off by a kilometre or two.</li>
+<li>Airport and capital positions were entered by hand from general knowledge and can be off by a kilometre or two.</li>
 <li>App icon: made from the supplied Canadian flag SVG.</li></ul>
 <h3>Notes</h3>
 <p class="note">This is an educational pointing game, not a survey-grade map. Outlines are simplified and tiny islands are left out. Names follow common English usage.</p>
 <h3>Your data</h3>
 <p class="note">Best scores and the cached outlines stay in this browser only.</p>
 <button class="btn sec" id="resetbest">Clear my best scores</button>
-<p class="note" style="margin-top:18px">Canada Map Quiz · v1.2</p>
+<p class="note" style="margin-top:18px">Canada Map Quiz · v1.3</p>
 </aside>
 <div class="overlay hidden" id="ov"><div class="card rc">
   <div style="font-size:42px" id="ri">🎉</div><span class="eyebrow">Round complete</span><h2 id="rt">Well played!</h2>
@@ -168,8 +171,16 @@ const AIR=[ // name, IATA, place, [lon,lat]
 ["Winnipeg Richardson Int’l","YWG","Winnipeg, MB",[-97.239,49.910]],
 ["Halifax Stanfield Int’l","YHZ","Enfield, NS",[-63.509,44.881]],
 ["Québec City Jean Lesage Int’l","YQB","Québec City, QC",[-71.393,46.789]],
-["St. John’s Int’l","YYT","St. John’s, NL",[-52.752,47.619]]];
-const AIR_R=170; // tap radius, km
+["St. John’s Int’l","YYT","St. John’s, NL",[-52.752,47.619]],
+["Saskatoon John G. Diefenbaker Int’l","YXE","Saskatoon, SK",[-106.700,52.171]],
+["Regina Int’l","YQR","Regina, SK",[-104.666,50.432]],
+["Greater Moncton Roméo LeBlanc Int’l","YQM","Moncton, NB",[-64.678,46.112]],
+["Whitehorse Erik Nielsen Int’l","YXY","Whitehorse, YT",[-135.067,60.710]],
+["Iqaluit","YFB","Iqaluit, NU",[-68.558,63.756]]];
+const AIR_R=100; // tap radius, km
+const CAPS=[ // name, province/territory, [lon,lat]
+["Victoria","British Columbia",[-123.366,48.428]],["Edmonton","Alberta",[-113.491,53.546]],["Regina","Saskatchewan",[-104.618,50.445]],["Winnipeg","Manitoba",[-97.139,49.895]],["Toronto","Ontario",[-79.383,43.653]],["Québec City","Quebec",[-71.208,46.814]],["Fredericton","New Brunswick",[-66.643,45.964]],["Halifax","Nova Scotia",[-63.575,44.649]],["Charlottetown","Prince Edward Island",[-63.126,46.238]],["St. John’s","Newfoundland and Labrador",[-52.713,47.561]],["Whitehorse","Yukon",[-135.056,60.721]],["Yellowknife","Northwest Territories",[-114.371,62.454]],["Iqaluit","Nunavut",[-68.519,63.747]],["Ottawa","Canada’s national capital (Ontario)",[-75.697,45.421]]];
+const CAP_R=100; // tap radius, km
 const CITIES={ // top 10 by city population (2021 census); suburb: name, lat, lon
 "Toronto":{c:[-79.383,43.653],V:35,s:[["Scarborough",43.773,-79.257],["Etobicoke",43.654,-79.567],["North York",43.761,-79.411],["East York",43.690,-79.328],["Rexdale",43.730,-79.598],["Don Mills",43.735,-79.346]]},
 "Montréal":{c:[-73.567,45.502],V:35,s:[["Laval",45.607,-73.712],["Longueuil",45.531,-73.518],["Verdun",45.459,-73.571],["Lachine",45.442,-73.676],["Saint-Laurent",45.508,-73.683],["Brossard",45.467,-73.466],["Westmount",45.487,-73.600]]},
@@ -261,7 +272,7 @@ ensureGeo().catch(()=>{});
 
 /* ---------- game state ---------- */
 let mode=null,G=null,timer=null,city=null;
-const TITLES={prov:"Provinces & Territories",sub:"Suburbs",air:"Airports"};
+const TITLES={prov:"Provinces & Territories",sub:"Suburbs",cap:"Capitals",air:"Airports"};
 
 function bestKey(){return "cmq-best-"+mode+(mode==="sub"?"-"+city:"")}
 function showBest(){const b=store.get(bestKey());$("#best").textContent=b?"Best: "+b.f+" / "+b.n+" · "+fmt(b.t):"No completed rounds yet"}
@@ -280,7 +291,7 @@ function openMode(m){
 }
 function idle(){
   $("#sf").textContent=0;$("#sm").textContent="0 / "+MAXMISS;$("#st").textContent="0:00";
-  $("#sr").textContent={prov:13,air:AIR.length,sub:city?CITIES[city].s.length:"–"}[mode];
+  $("#sr").textContent={prov:13,cap:CAPS.length,air:AIR.length,sub:city?CITIES[city].s.length:"–"}[mode];
   $("#pk").textContent="Find this region";$("#pn").textContent="Press New game";$("#ph").textContent="";
   $("#skip").disabled=true;$("#msg").textContent=mode==="sub"&&!city?"Choose a city, then New game":"Choose New game to begin";
 }
@@ -325,6 +336,7 @@ async function drawBase(){
 function buildItems(){
   if(mode==="prov")return Object.keys(PR).map(c=>({id:c,name:PR[c]+" ("+c+")",short:PR[c],kind:TERR.includes(c)?"Territory":"Province"}));
   if(mode==="air")return AIR.map(a=>({id:a[1],name:a[0]+" ("+a[1]+")",short:a[0],ll:a[3],R:AIR_R,where:a[2]}));
+  if(mode==="cap")return CAPS.map(c=>({id:c[0],name:c[0],short:c[0],ll:c[2],R:CAP_R,where:c[1]}));
   const c=CITIES[city];return c.s.map(s=>({id:s[0],name:s[0],short:s[0],ll:[s[2],s[1]],R:Math.max(3,c.V*0.1)}));
 }
 async function newGame(){
@@ -341,7 +353,7 @@ async function newGame(){
 }
 function showPrompt(){
   const t=G.cur;
-  $("#pk").textContent=mode==="prov"?"Find this "+t.kind.toLowerCase():mode==="air"?"Find this airport":"Find this suburb of "+city;
+  $("#pk").textContent=mode==="prov"?"Find this "+t.kind.toLowerCase():mode==="air"?"Find this airport":mode==="cap"?"Find this capital city":"Find this suburb of "+city;
   $("#pn").textContent=t.name;
   $("#ph").textContent=mode==="prov"?"Tap the matching province or territory.":"Tap its location · within "+Math.round(t.R)+" km counts.";
   $("#msg").textContent="Round in progress";
@@ -363,7 +375,7 @@ function answer(ok,tapped,skipped){
     if(mode==="prov"&&tapped&&!skipped){
       const el=gBase.select('[data-id="'+tapped+'"]').classed("wrong",true);setTimeout(()=>el.classed("wrong",false),700);
       $("#msg").textContent="✗ That was "+PR[tapped]+". The answer was "+t.short+".";
-    }else $("#msg").textContent=(skipped?"Skipped — ":"✗ Missed — ")+t.short+(t.where?" is at "+t.where:"")+".";
+    }else $("#msg").textContent=(skipped?"Skipped — ":"✗ Missed — ")+t.short+(t.where?(mode==="cap"?" is the capital of ":" is at ")+t.where:"")+".";
   }
   $("#sf").textContent=G.found;$("#sm").textContent=G.miss+" / "+MAXMISS;
   G.i++;$("#sr").textContent=Math.max(0,G.items.length-G.i);
@@ -403,7 +415,7 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   if(k==="i"){drawer(true);return}
   if(k==="escape"){drawer(false);$("#ov").classList.add("hidden");return}
-  if(!mode){const m={1:"prov",2:"sub",3:"air"}[k];if(m)openMode(m);return}
+  if(!mode){const m={1:"prov",2:"cap",3:"air"}[k];if(m)openMode(m);return}
   if(k==="n")newGame();else if(k==="s")answer(false,null,true);else if(k==="m")goHome();else if(k==="escape")$("#ov").classList.add("hidden");
 });
 </script>

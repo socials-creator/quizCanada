@@ -1,4 +1,4 @@
-# Canada Map Quiz v1.2
+# Canada Map Quiz v1.3
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
@@ -12,3 +12,8 @@ Needs internet on first load (d3 and province outlines load from jsDelivr); late
 ## v1.2
 - Higher-contrast map colours in light and dark mode (distinct land, water, borders, found/missed colours).
 - Info panel (ⓘ) with how to play, modes, shortcuts, iPhone install tips, sources and credits, and a button to clear best scores.
+
+## v1.3
+- New Capitals mode (Ottawa + 13 provincial/territorial capitals, 100 km tap radius).
+- Airports: 15 airports (added Saskatoon, Regina, Moncton, Whitehorse, Iqaluit); tap radius reduced to 100 km.
+- Suburbs mode is switched off (menu card commented out; code kept in index.html).
