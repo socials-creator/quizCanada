@@ -1,5 +1,10 @@
-# Canada Map Quiz v1.0
+# Canada Map Quiz v1.1
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
 Needs internet on first load (d3 and province outlines load from jsDelivr); later visits work offline once cached.
+
+## v1.1
+- Province outlines load from several public sources (with retry) and are simplified and cached on the device.
+- New game now says when the map could not load instead of doing nothing.
+- Removed the distance rings and answer circles; suburb maps use a plain 10 km square grid.

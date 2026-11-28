@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.0">
+<meta name="version" content="1.1">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -165,7 +165,7 @@ $("#theme").onclick=()=>{const r=document.documentElement,dark=matchMedia("(pref
 /* ---------- map ---------- */
 const svg=d3.select("#map");
 const gz=svg.append("g"),gBase=gz.append("g"),gRev=gz.append("g"),gDot=gz.append("g");
-let K=1,FEATS=[],projNat=null,proj=null,zoomed=null;
+let K=1,proj=null;
 const zoom=d3.zoom().scaleExtent([1,40]).on("zoom",e=>{
   K=e.transform.k;gz.attr("transform",e.transform);
   gz.selectAll("[data-r]").attr("r",function(){return this.dataset.r/K});
@@ -177,25 +177,53 @@ $("#zo").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.6);
 $("#zr").onclick=()=>svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity);
 function resetZoom(){svg.call(zoom.transform,d3.zoomIdentity)}
 
-/* Province outlines: amCharts low-res geodata, loaded as a script from jsDelivr */
-const GEO_SRC=["@amcharts/amcharts4-geodata@4.1.31/dist/script/canadaLow.js","@amcharts/amcharts4-geodata@4.1.28/dist/script/canadaLow.js","@amcharts/amcharts4-geodata@4.1.28/canadaLow.js"];
-function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/"+u;s.onload=res;s.onerror=()=>rej(new Error(u));document.head.appendChild(s)})}
-async function loadGeo(){
-  window.exports=window.exports||{};
-  for(const u of GEO_SRC){
-    try{await loadScript(u)}catch(e){continue}
-    const g=window.am4geodata_canadaLow||(window.exports&&window.exports.default);
-    if(g&&g.features)return g;
-  }
-  throw new Error("geo");
+/* Province outlines: GeoJSON from several public sources, simplified in the browser and cached on the device */
+let FEATS=[],projNat=null,geoP=null;
+const GEO_JSON=["https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/canada.geojson","https://cdn.jsdelivr.net/gh/codeforamerica/click_that_hood@master/public/data/canada.geojson"];
+const GEO_JS=["https://www.amcharts.com/lib/4/geodata/canadaLow.js","https://cdn.jsdelivr.net/npm/@amcharts/amcharts4-geodata@4.1.28/canadaLow.js"];
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/\s+territory$/,"").trim();
+function codeOf(p){
+  p=p||{};const vals=[p.id,p.code,p.name,p.NAME,p.prname,p.PRENAME,p.name_en,p.NAME_1].filter(Boolean);
+  for(const v of vals){const m=String(v).replace(/^CA-/,"").toUpperCase();if(PR[m])return m}
+  for(const v of vals){const n=norm(v);const k=Object.keys(PR).find(c=>norm(PR[c])===n);if(k)return k}
 }
-function codeOf(p){const c=String(p.id||"").replace("CA-","");if(PR[c])return c;return Object.keys(PR).find(k=>PR[k].toLowerCase()===String(p.name||"").toLowerCase())}
-const geoReady=loadGeo().then(g=>{
-  FEATS=g.features.map(f=>({...f,code:codeOf(f.properties)})).filter(f=>f.code);
-  if(FEATS.length<10)throw new Error("geo");
+function cleanRing(r){const o=[r[0]];for(let i=1;i<r.length-1;i++){const a=o[o.length-1],b=r[i];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])>0.04)o.push([+b[0].toFixed(2),+b[1].toFixed(2)])}o.push(r[r.length-1]);if(o.length<4)return null;
+  if(d3.geoArea({type:"Polygon",coordinates:[o]})>2*Math.PI)o.reverse();return o}
+function buildGeo(g){
+  const feats=[];
+  for(const f of g.features||[]){
+    const code=codeOf(f.properties);if(!code||!f.geometry)continue;
+    const polys=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.type==="MultiPolygon"?f.geometry.coordinates:[];
+    const out=polys.map(p=>cleanRing(p[0])).filter(Boolean).map(r=>[r]);
+    if(!out.length)continue;
+    const ex=feats.find(x=>x.code===code);
+    if(ex)ex.geometry.coordinates.push(...out);else feats.push({type:"Feature",code,properties:{},geometry:{type:"MultiPolygon",coordinates:out}});
+  }
+  if(feats.length<13)throw new Error("incomplete");
+  return feats;
+}
+async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=u;s.onload=res;s.onerror=()=>rej(new Error(u));document.head.appendChild(s)})}
+async function loadGeo(){
+  let feats=null;
+  const cached=store.get("cmq-geo-v11");
+  if(cached){try{feats=buildGeo({features:cached})}catch(e){feats=null}}
+  if(!feats){
+    for(const u of GEO_JSON){try{feats=buildGeo(await getJSON(u));break}catch(e){}}
+  }
+  if(!feats){
+    window.exports=window.exports||{};
+    for(const u of GEO_JS){
+      try{await loadScript(u);const g=window.am4geodata_canadaLow||(window.exports&&window.exports.default);feats=buildGeo(g);break}catch(e){}
+    }
+  }
+  if(!feats)throw new Error("geo");
+  store.set("cmq-geo-v11",feats);
+  FEATS=feats;
   projNat=d3.geoConicConformal().parallels([49,77]).rotate([92,0]).fitExtent([[10,10],[W-10,H-10]],{type:"FeatureCollection",features:FEATS});
-});
-geoReady.catch(()=>{});
+}
+function ensureGeo(){if(!geoP)geoP=loadGeo().catch(e=>{geoP=null;throw e});return geoP}
+ensureGeo().catch(()=>{});
 
 /* ---------- game state ---------- */
 let mode=null,G=null,timer=null,city=null;
@@ -232,27 +260,31 @@ $("#brand").onclick=goHome;
 async function drawBase(){
   gBase.selectAll("*").remove();gRev.selectAll("*").remove();gDot.selectAll("*").remove();resetZoom();
   if(mode==="sub"){
-    if(!city){proj=null;gBase.append("text").attr("class","tx").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").style("font-size","15px").text("Choose a city to see its map area");return}
-    const c=CITIES[city];
-    proj=d3.geoAzimuthalEquidistant().rotate([-c.c[0],-c.c[1]]).translate([W/2,H/2]).scale((H/2)/(c.V/6371)).clipAngle(90);
-    const p=d3.geoPath(proj);
-    for(let r=10;r<=c.V*1.6;r+=10){
-      const circ=d3.geoCircle().center(c.c).radius(r/111.195).precision(2)();
-      gBase.append("path").attr("class","grid").attr("d",p(circ));
-      const q=proj(d3.geoDestination?c.c:c.c);
-      gBase.append("text").attr("class","tx").attr("x",W/2+(r/c.V)*(H/2)+3).attr("y",H/2-3).text(r+" km");
+    if(!city){proj=null;gBase.append("text").attr("class","tx").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").style("font-size","15px").text("Choose a city to see its map area");return false}
+    const c=CITIES[city],ppk=(H/2)/c.V;
+    proj=d3.geoAzimuthalEquidistant().rotate([-c.c[0],-c.c[1]]).translate([W/2,H/2]).scale(ppk*6371).clipAngle(90);
+    for(let n=-Math.floor(c.V/10);n<=Math.floor(c.V/10);n++){
+      if(n===0)continue;const y=H/2+n*10*ppk,x=W/2+n*10*ppk;
+      gBase.append("line").attr("class","grid").attr("x1",0).attr("x2",W).attr("y1",y).attr("y2",y);
+      gBase.append("line").attr("class","grid").attr("x1",x).attr("x2",x).attr("y1",0).attr("y2",H);
     }
-    gBase.append("line").attr("class","grid").attr("x1",0).attr("x2",W).attr("y1",H/2).attr("y2",H/2);
-    gBase.append("line").attr("class","grid").attr("x1",W/2).attr("x2",W/2).attr("y1",0).attr("y2",H);
-    gBase.append("text").attr("class","tx").attr("x",W/2+6).attr("y",16).text("N ↑");
+    gBase.append("line").attr("class","grid").attr("x1",0).attr("x2",W).attr("y1",H/2).attr("y2",H/2).style("stroke","var(--land2)");
+    gBase.append("line").attr("class","grid").attr("x1",W/2).attr("x2",W/2).attr("y1",0).attr("y2",H).style("stroke","var(--land2)");
+    gBase.append("text").attr("class","tx").attr("x",10).attr("y",H-10).text("Grid squares = 10 km · N is up");
     gDot.append("circle").attr("class","dot ctr mk").attr("data-r",6).attr("r",6).attr("cx",W/2).attr("cy",H/2);
     gDot.append("text").attr("class","tx").attr("x",W/2+9).attr("y",H/2+16).style("fill","var(--ink)").text("Downtown "+city);
-    return;
+    return true;
   }
-  try{await geoReady}catch(e){gBase.append("text").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").attr("fill","var(--bad)").text("Couldn’t load the Canada outline. Check your connection and reload.");return}
+  try{await ensureGeo()}catch(e){
+    proj=null;
+    gBase.append("text").attr("x",W/2).attr("y",H/2-8).attr("text-anchor","middle").attr("fill","var(--bad)").text("Couldn’t load the Canada outline.");
+    gBase.append("text").attr("x",W/2).attr("y",H/2+16).attr("text-anchor","middle").attr("fill","var(--ink)").style("cursor","pointer").text("Tap here to retry").on("click",()=>drawBase());
+    return false;
+  }
   proj=projNat;const p=d3.geoPath(proj);
   gBase.selectAll("path").data(FEATS).join("path").attr("class",mode==="prov"?"pv":"pv ghost").attr("data-id",d=>d.code).attr("d",p)
     .on("click",(e,d)=>{if(mode==="prov"&&G&&!G.lock)answer(d.code===G.cur.id,d.code)});
+  return true;
 }
 
 /* ---------- rounds ---------- */
@@ -264,8 +296,8 @@ function buildItems(){
 async function newGame(){
   if(!mode)return;
   if(mode==="sub"&&!city){toast("Choose a city first");return}
-  await drawBase();
-  if(!proj)return;
+  stopTimer();G=null;
+  if(!(await drawBase())||!proj){toast("Map not loaded — check your connection and try again");$("#msg").textContent="Map not loaded — tap New game to retry";return}
   const items=shuffle(buildItems());
   G={items,i:0,found:0,miss:0,t0:Date.now(),lock:false,done:false,cur:items[0]};
   $("#sf").textContent=0;$("#sm").textContent="0 / "+MAXMISS;$("#sr").textContent=items.length;$("#st").textContent="0:00";
@@ -284,8 +316,6 @@ function stopTimer(){clearInterval(timer);timer=null}
 
 function reveal(t,cls){
   if(mode==="prov"){gBase.select('[data-id="'+t.id+'"]').classed("ok",cls==="ok").classed("bad",cls==="bad");return}
-  const p=d3.geoPath(proj),circ=d3.geoCircle().center(t.ll).radius(t.R/111.195).precision(2)();
-  gRev.append("path").attr("class","rev "+cls).attr("d",p(circ));
   const [x,y]=proj(t.ll);
   gDot.append("circle").attr("class","dot mk "+cls).attr("data-r",5).attr("r",5/K).attr("cx",x).attr("cy",y);
   gDot.append("text").attr("class","tx").style("font-size",(11/K)+"px").style("fill","var(--ink)").attr("x",x+7/K).attr("y",y-7/K).text(mode==="air"?t.id:t.short);
