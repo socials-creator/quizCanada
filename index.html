@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.6">
+<meta name="version" content="1.7">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -120,26 +120,41 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
  .keys{display:block;padding:14px 16px}.keys p{margin:6px 0 0;font-size:13px;color:var(--mut)}.keys kbd{border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--bg);font-size:12px}
 }
 
+
+#off{position:relative}
+.sdot{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#9aa0a6;border:2px solid var(--card)}
+.sdot.ok{background:var(--ok)}.sdot.part{background:var(--wrong)}
+.mcard[data-mode="out"] .ic{background:linear-gradient(135deg,#b794f6,#7c4dff)}
+.prompt{flex-wrap:wrap}#skip{order:2}.opts{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts:empty{display:none}
+.opt{text-align:left;padding:11px 12px;border-radius:14px;font-weight:700;font-size:15px;line-height:1.2}
+.opt b{opacity:.45;margin-right:6px;font-weight:800}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.opt:disabled{opacity:1;cursor:default}
+.outshape{fill:var(--land);stroke:var(--ink);stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;transition:fill .2s}
+.outshape.ok{fill:var(--ok)}.outshape.bad{fill:var(--bad)}
+.offlist{list-style:none;padding:0;margin:12px 0 4px;text-align:left}.offlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.offlist li span:last-child{font-weight:700}
+#offov .rc .btn{margin:8px 4px 0}
+@media (min-width:860px) and (min-height:460px){.opts{order:2;grid-template-columns:1fr}#skip{order:3}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
   <div class="brand" id="brand"><span id="brandmark"></span><span>Canada Map Quiz</span></div>
-  <div class="topbtns"><button class="icon-btn" id="info" aria-label="Open information">ⓘ</button><button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button></div>
+  <div class="topbtns"><button class="icon-btn" id="off" aria-label="Offline status">⬇<i class="sdot" id="offdot"></i></button><button class="icon-btn" id="info" aria-label="Open information">ⓘ</button><button class="icon-btn" id="theme" aria-label="Toggle light or dark theme">◐</button></div>
 </header>
 
 <section id="home">
   <div class="hero"><h1>Learn Canada,<br>one tap at a time</h1><p>Map quizzes for provinces, capitals and airports.</p><div class="chips"><span>13 regions</span><span>25 cities</span><span>25 airports</span></div></div>
   <nav class="menu">
     <button class="card mcard" data-mode="prov"><span class="ic">🗺️</span><span><strong>Provinces &amp; Territories</strong><small>Find all 10 provinces and 3 territories</small></span><span class="pill">13</span></button>
+    <button class="card mcard" data-mode="out"><span class="ic">🔷</span><span><strong>Outlines</strong><small>Guess the province or territory from its shape</small></span><span class="pill">13</span></button>
 <!-- Suburbs mode is switched off for now (code kept in the script):
     <button class="card mcard" data-mode="sub"><span class="ic">🏘️</span><span><strong>Suburbs</strong><small>Place the suburbs of Canada’s 10 most populous cities</small></span><span class="ch">›</span></button>
 -->
     <button class="card mcard" data-mode="cap"><span class="ic">📍</span><span><strong>Capitals &amp; Major Cities</strong><small>Ottawa, 13 capitals and 11 other major cities</small></span><span class="pill">25</span></button>
     <button class="card mcard" data-mode="air"><span class="ic">✈️</span><span><strong>Airports</strong><small>Tap the location of 25 major airports</small></span><span class="pill">25</span></button>
   </nav>
-  <p class="tip">Tip: press 1–3 to open a mode, or ⓘ for how it works.</p>
+  <p class="tip">Tip: press 1–4 to open a mode, ⬇ to save for offline use, ⓘ for how it works.</p>
 </section>
 
 <section id="game" class="hidden">
@@ -164,6 +179,7 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
   <div class="side r">
     <div class="card prompt">
       <div><span class="eyebrow" id="pk">Find this region</span><strong id="pn">Press New game</strong><small id="ph"></small></div>
+      <div class="opts" id="opts"></div>
       <button class="btn sec" id="skip" disabled>Skip →</button>
     </div>
     <div class="foot"><span id="msg">Choose New game to begin</span><span id="best"></span></div>
@@ -182,10 +198,13 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <ul>
 <li><b>Provinces &amp; Territories:</b> 10 provinces and 3 territories, shown with their 2-letter codes (for example Ontario (ON)).</li>
 <!-- <li><b>Suburbs:</b> choose one of the 10 most populous cities, then tap where each suburb or neighbourhood is. There is no street map: you see a grid of 10 km squares with downtown marked, north is up. A tap counts if it is within about 10% of the map’s half-height of the real spot (3.5 to 5 km).</li> -->
+<li><b>Outlines:</b> one province or territory is drawn on its own, scaled to fill the map. Pick the right name from four choices (keys <kbd>1</kbd>–<kbd>4</kbd> also work). It counts as a miss if you choose wrong or skip, and the answer is shown before the next outline.</li>
 <li><b>Capitals &amp; Major Cities:</b> Ottawa, the 13 provincial and territorial capitals, plus 11 other major cities (Vancouver, Calgary, Montréal, Saskatoon, London, Moncton, Thunder Bay, Kelowna, Lethbridge, Sudbury, Sherbrooke). You see only the city name; the province or territory is shown after you answer. A tap counts within 100 km of the city, and only if that city is the closest one in the quiz to your tap.</li>
 <li><b>Airports:</b> 25 major airports (Toronto, Vancouver, Montréal, Calgary, Edmonton, Ottawa, Winnipeg, Halifax, Québec City, St. John’s, Saskatoon, Regina, Moncton, Whitehorse, Iqaluit, Kelowna, Thunder Bay, Yellowknife, Gander, Prince George, Victoria, Fort McMurray, Sudbury, Goose Bay and Fredericton). A tap counts within 100 km of the airport, and only if it is the closest airport in the quiz to your tap.</li></ul>
 <h3>Shortcuts</h3>
-<p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> open a mode · <kbd>N</kbd> new game · <kbd>S</kbd> skip · <kbd>M</kbd> menu · <kbd>I</kbd> this panel · <kbd>Esc</kbd> close</p>
+<p><kbd>1</kbd>–<kbd>4</kbd> open a mode (or pick an answer in Outlines) · <kbd>N</kbd> new game · <kbd>S</kbd> skip · <kbd>M</kbd> menu · <kbd>I</kbd> this panel · <kbd>Esc</kbd> close</p>
+<h3>Offline mode</h3>
+<p>Tap the ⬇ button at the top. While online, press <b>Save for offline use</b> to store the app, map library and province outlines on this device. The dot turns green when everything is saved. Offline mode works on the hosted web page (https), and Safari may clear saved files if the app is unused for a long time.</p>
 <h3>Use it on iPhone</h3>
 <p>Open the page in Safari, tap Share, then <b>Add to Home Screen</b>. It needs internet the first time; afterwards the map and app are cached and can work offline.</p>
 <h3>Sources and credits</h3>
@@ -199,8 +218,16 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <h3>Your data</h3>
 <p class="note">Best scores and the cached outlines stay in this browser only.</p>
 <button class="btn sec" id="resetbest">Clear my best scores</button>
-<p class="note" style="margin-top:18px">Canada Map Quiz · v1.6</p>
+<p class="note" style="margin-top:18px">Canada Map Quiz · v1.7</p>
 </aside>
+<div class="overlay hidden" id="offov"><div class="card rc">
+  <div style="font-size:40px">📶</div><span class="eyebrow">Offline mode</span><h2 id="offt">Checking…</h2>
+  <p id="offs" style="color:var(--mut);margin:4px 0;font-size:14px"></p>
+  <ul class="offlist" id="offl"></ul>
+  <button class="btn" id="offsave">Save for offline use</button>
+  <button class="btn sec" id="offclear">Remove saved files</button>
+  <button class="btn sec" id="offclose">Close</button>
+</div></div>
 <div class="overlay hidden" id="ov"><div class="card rc">
   <div style="font-size:42px" id="ri">🎉</div><span class="eyebrow">Round complete</span><h2 id="rt">Well played!</h2>
   <div class="big" id="rs"></div><div style="color:var(--mut)" id="rtm"></div>
@@ -342,7 +369,7 @@ ensureGeo().catch(()=>{});
 
 /* ---------- game state ---------- */
 let mode=null,G=null,timer=null,city=null;
-const TITLES={prov:"Provinces & Territories",sub:"Suburbs",cap:"Capitals & Cities",air:"Airports"};
+const TITLES={prov:"Provinces & Territories",out:"Outlines",sub:"Suburbs",cap:"Capitals & Cities",air:"Airports"};
 
 function bestKey(){return "cmq-best-"+mode+(mode==="sub"?"-"+city:"")}
 function showBest(){const b=store.get(bestKey());$("#best").textContent=b?"Best: "+b.f+" / "+b.n+" · "+fmt(b.t):"No completed rounds yet"}
@@ -362,7 +389,7 @@ function openMode(m){
 function idle(){
   $("#pb").style.width="0%";
   $("#sf").textContent=0;$("#sm").textContent="0 / "+MAXMISS;$("#st").textContent="0:00";
-  $("#sr").textContent={prov:13,cap:PLACES.length,air:AIR.length,sub:city?CITIES[city].s.length:"–"}[mode];
+  $("#sr").textContent={prov:13,out:13,cap:PLACES.length,air:AIR.length,sub:city?CITIES[city].s.length:"–"}[mode];
   $("#pk").textContent="Find this region";$("#pn").textContent="Press New game";$("#ph").textContent="";
   $("#skip").disabled=true;$("#msg").textContent=mode==="sub"&&!city?"Choose a city, then New game":"Choose New game to begin";
 }
@@ -374,7 +401,7 @@ $("#brand").onclick=goHome;
 
 /* draw the static base for the current mode */
 async function drawBase(){
-  gBase.selectAll("*").remove();gRev.selectAll("*").remove();gDot.selectAll("*").remove();placed=[];resetZoom();
+  gBase.selectAll("*").remove();gRev.selectAll("*").remove();gDot.selectAll("*").remove();placed=[];$("#opts").innerHTML="";resetZoom();
   if(mode==="sub"){
     if(!city){proj=null;gBase.append("text").attr("class","tx").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").style("font-size","15px").text("Choose a city to see its map area");return false}
     const c=CITIES[city],ppk=(H/2)/c.V;
@@ -397,6 +424,7 @@ async function drawBase(){
     gBase.append("text").attr("x",W/2).attr("y",H/2+16).attr("text-anchor","middle").attr("fill","var(--ink)").style("cursor","pointer").text("Tap here to retry").on("click",()=>drawBase());
     return false;
   }
+  if(mode==="out"){proj=projNat;gBase.append("text").attr("class","tx").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").style("font-size","15px").text("Press New game to see an outline");return true}
   proj=projNat;const p=d3.geoPath(proj);
   gBase.selectAll("path").data(FEATS).join("path").attr("class",mode==="prov"?"pv":"pv ghost").attr("data-id",d=>d.code).attr("d",p)
     .on("click",(e,d)=>{if(mode==="prov"&&G&&!G.lock)answer(d.code===G.cur.id,d.code)});
@@ -405,6 +433,7 @@ async function drawBase(){
 
 /* ---------- rounds ---------- */
 function buildItems(){
+  if(mode==="out")return Object.keys(PR).map(c=>({id:c,name:PR[c],short:PR[c]}));
   if(mode==="prov")return Object.keys(PR).map(c=>({id:c,name:PR[c]+" ("+c+")",short:PR[c],kind:TERR.includes(c)?"Territory":"Province"}));
   if(mode==="air")return AIR.map(a=>({id:a[1],name:a[0]+" ("+a[1]+")",short:a[0],ll:a[3],R:AIR_R,where:a[2]}));
   if(mode==="cap")return PLACES.map(c=>({id:c[0],name:c[0],short:c[0],ll:c[2],R:CAP_R,where:c[1],cap:c[3]}));
@@ -423,6 +452,7 @@ async function newGame(){
   showPrompt();
 }
 function showPrompt(){
+  if(mode==="out"){showOutline();return}
   const t=G.cur;
   $("#pk").textContent=mode==="prov"?"Find this "+t.kind.toLowerCase():mode==="air"?"Find this airport":mode==="cap"?(t.cap?"Find this capital":"Find this major city"):"Find this suburb of "+city;
   $("#pn").textContent=t.name;
@@ -452,7 +482,28 @@ function provLabel(code){
   }
   gDot.append("text").attr("class","lbl").attr("text-anchor","middle").style("font-size",(15/K)+"px").attr("x",pos[0]).attr("y",pos[1]+5/K).text(code);
 }
+/* Outlines mode: one province drawn on its own, four answer choices */
+function showOutline(){
+  const t=G.cur,f=FEATS.find(x=>x.code===t.id);
+  $("#pk").textContent="Name this outline";$("#pn").textContent="Which province or territory?";$("#ph").textContent="Pick one of the four options.";$("#msg").textContent="Round in progress";
+  const others=shuffle(Object.keys(PR).filter(c=>c!==t.id)).slice(0,3),choices=shuffle([t.id,...others]);
+  $("#opts").innerHTML=choices.map((c,i)=>'<button class="btn sec opt" data-c="'+c+'"><b>'+(i+1)+'</b>'+PR[c]+'</button>').join("");
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b.dataset.c===t.id,b.dataset.c));
+  const bd=d3.geoBounds(f),lon0=(bd[0][0]+bd[1][0])/2,span=bd[1][1]-bd[0][1];
+  const pr=d3.geoConicConformal().rotate([-lon0,0]).parallels([bd[0][1]+span*0.2,bd[0][1]+span*0.8]).fitExtent([[60,50],[W-60,H-50]],f);
+  G.pr=pr;gBase.selectAll("*").remove();gDot.selectAll("*").remove();resetZoom();
+  gBase.append("path").attr("class","outshape").attr("d",d3.geoPath(pr)(f));
+}
+function markOpts(id,chosen){
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.c===id)b.classList.add("ok");else if(b.dataset.c===chosen)b.classList.add("bad")});
+}
 function reveal(t,cls){
+  if(mode==="out"){
+    gBase.select(".outshape").classed("ok",cls==="ok").classed("bad",cls==="bad");
+    const [cx,cy]=d3.geoPath(G.pr).centroid(FEATS.find(x=>x.code===t.id));
+    gDot.append("text").attr("class","lbl").attr("text-anchor","middle").style("font-size",(20/K)+"px").attr("x",cx).attr("y",cy+6/K).text(t.short);
+    return;
+  }
   if(mode==="prov"){
     gBase.select('[data-id="'+t.id+'"]').classed("ok",cls==="ok").classed("bad",cls==="bad");
     provLabel(t.id);
@@ -468,18 +519,25 @@ function answer(ok,tapped,skipped){
   if(ok){G.found++;reveal(t,"ok");$("#msg").textContent="✓ "+t.short+(t.where?" — "+t.where:"")}
   else{
     G.miss++;reveal(t,"bad");
-    if(mode==="prov"&&tapped&&!skipped){
+    if(mode==="out"&&tapped&&!skipped){$("#msg").textContent="✗ You chose "+PR[tapped]+". It’s "+t.short+".";}
+    else if(mode==="prov"&&tapped&&!skipped){
       const el=gBase.select('[data-id="'+tapped+'"]').classed("wrong",true);setTimeout(()=>el.classed("wrong",false),700);
       $("#msg").textContent="✗ That was "+PR[tapped]+". The answer was "+t.short+".";
     }else $("#msg").textContent=(skipped?"Skipped — ":"✗ Missed — ")+t.short+(t.where?(mode==="cap"?(t.cap?" is the capital of ":" is in "):" is at ")+t.where:"")+".";
   }
   $("#sf").textContent=G.found;$("#sm").textContent=G.miss+" / "+MAXMISS;
   G.i++;$("#sr").textContent=Math.max(0,G.items.length-G.i);$("#pb").style.width=(100*G.i/G.items.length)+"%";
+  if(mode==="out"){
+    markOpts(t.id,tapped);
+    const g=G,over=G.miss>=MAXMISS||G.i>=G.items.length;g.lock=true;
+    setTimeout(()=>{if(G!==g||g.done)return;g.lock=false;if(over){finish();return}g.cur=g.items[g.i];showPrompt()},1100);
+    return;
+  }
   if(G.miss>=MAXMISS||G.i>=G.items.length){finish();return}
   G.cur=G.items[G.i];showPrompt();
 }
 svg.on("click",e=>{
-  if(!G||G.done||mode==="prov"||!proj)return;
+  if(!G||G.done||mode==="prov"||mode==="out"||!proj)return;
   const [x,y]=d3.pointer(e,gz.node()),ll=proj.invert([x,y]);
   if(!ll||isNaN(ll[0]))return;
   const t=G.cur,near=G.items.reduce((a,b)=>km(ll,b.ll)<km(ll,a.ll)?b:a);answer(km(ll,t.ll)<=t.R&&near===t);
@@ -501,6 +559,47 @@ function finish(){
 $("#new").onclick=newGame;$("#again").onclick=newGame;$("#close").onclick=()=>$("#ov").classList.add("hidden");
 
 
+/* ---------- offline mode ---------- */
+const OFF_CACHE="canada-quiz-v1.7",D3_URL="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js";
+const APP_FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-32.png"];
+const abs=f=>new URL(f,location.href).href;
+async function offCheck(){
+  const r={app:0,lib:false,geo:!!store.get("cmq-geo-v11"),hosted:location.protocol!=="file:"&&"caches" in window};
+  if(r.hosted){try{const c=await caches.open(OFF_CACHE);for(const f of APP_FILES)if(await c.match(abs(f)))r.app++;r.lib=!!(await c.match(D3_URL));if(!r.geo)r.geo=!!(await c.match(GEO_JSON[0]))}catch(e){}}
+  r.ready=r.hosted&&r.app===APP_FILES.length&&r.lib&&r.geo;
+  return r;
+}
+async function offRender(){
+  const r=await offCheck(),yes=v=>v?"✓ Saved":"Not saved";
+  $("#offdot").className="sdot"+(r.ready?" ok":(r.app||r.lib||r.geo)?" part":"");
+  $("#offt").textContent=r.ready?"Ready for offline use":"Not saved for offline yet";
+  $("#offs").textContent=(navigator.onLine?"You are online. ":"You are offline. ")+(r.hosted?(r.ready?"Everything needed is stored on this device.":"Tap Save while online to store the app, map library and outlines."):"Offline saving works on the hosted web page (https), not when this file is opened directly.");
+  $("#offl").innerHTML='<li><span>App files</span><span>'+(r.app===APP_FILES.length?"✓ Saved":r.app+" / "+APP_FILES.length)+'</span></li><li><span>Map library</span><span>'+yes(r.lib)+'</span></li><li><span>Province outlines</span><span>'+yes(r.geo)+'</span></li>';
+  $("#offsave").disabled=!r.hosted;
+  return r;
+}
+async function saveOffline(){
+  if(!navigator.onLine){toast("Connect to the internet first");return}
+  const b=$("#offsave");b.disabled=true;b.textContent="Saving…";
+  let bad=0;
+  try{await ensureGeo()}catch(e){bad++}
+  try{
+    const c=await caches.open(OFF_CACHE);
+    for(const u of [...APP_FILES.map(abs),D3_URL,GEO_JSON[0]]){
+      try{const r=await fetch(u,{cache:"reload"});if(r.ok)await c.put(u,r);else bad++}catch(e){bad++}
+    }
+  }catch(e){bad++}
+  b.textContent="Save for offline use";
+  const r=await offRender();
+  toast(r.ready?"Saved for offline use":"Some files could not be saved");
+}
+$("#off").onclick=()=>{$("#offov").classList.remove("hidden");offRender()};
+$("#offclose").onclick=()=>$("#offov").classList.add("hidden");
+$("#offsave").onclick=saveOffline;
+$("#offclear").onclick=async()=>{try{await caches.delete(OFF_CACHE)}catch(e){}offRender();toast("Saved files removed")};
+addEventListener("online",offRender);addEventListener("offline",offRender);
+offRender();
+
 /* ---------- info drawer ---------- */
 function drawer(open){$("#drawer").classList.toggle("hidden",!open);$("#scrim").classList.toggle("hidden",!open)}
 $("#info").onclick=()=>drawer(true);$("#dclose").onclick=()=>drawer(false);$("#scrim").onclick=()=>drawer(false);
@@ -509,9 +608,10 @@ $("#resetbest").onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWit
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
+  if(mode==="out"&&G&&!G.lock&&/^[1-4]$/.test(k)){const b=document.querySelectorAll(".opt")[+k-1];if(b&&!b.disabled)b.click();return}
   if(k==="i"){drawer(true);return}
-  if(k==="escape"){drawer(false);$("#ov").classList.add("hidden");return}
-  if(!mode){const m={1:"prov",2:"cap",3:"air"}[k];if(m)openMode(m);return}
+  if(k==="escape"){drawer(false);$("#offov").classList.add("hidden");$("#ov").classList.add("hidden");return}
+  if(!mode){const m={1:"prov",2:"out",3:"cap",4:"air"}[k];if(m)openMode(m);return}
   if(k==="n")newGame();else if(k==="s")answer(false,null,true);else if(k==="m")goHome();else if(k==="escape")$("#ov").classList.add("hidden");
 });
 </script>
