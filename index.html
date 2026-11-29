@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.7.2">
+<meta name="version" content="1.7.3">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -218,7 +218,7 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <h3>Your data</h3>
 <p class="note">Best scores and the cached outlines stay in this browser only.</p>
 <button class="btn sec" id="resetbest">Clear my best scores</button>
-<p class="note" style="margin-top:18px">Canada Map Quiz · v1.7.2</p>
+<p class="note" style="margin-top:18px">Canada Map Quiz · v1.7.3</p>
 </aside>
 <div class="overlay hidden" id="offov"><div class="card rc">
   <div style="font-size:40px">📶</div><span class="eyebrow">Offline mode</span><h2 id="offt">Checking…</h2>
@@ -240,7 +240,7 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 "use strict";
 /* ---------- icon (from the supplied flag SVG) ---------- */
 const LEAF="M4890 4430l-45-863a95 95 0 01111-98l859 151-116-320a65 65 0 0120-73l941-762-212-99a65 65 0 01-34-79l186-572-542 115a65 65 0 01-73-38l-105-247-423 454a65 65 0 01-111-57l204-1052-327 189a65 65 0 01-91-27l-332-652-332 652a65 65 0 01-91 27l-327-189 204 1052a65 65 0 01-111 57l-423-454-105 247a65 65 0 01-73 38l-542-115 186 572a65 65 0 01-34 79l-212 99 941 762a65 65 0 0120 73l-116 320 859-151a95 95 0 01111 98l-45 863z";
-const ICON='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 6000"><rect width="6000" height="6000" rx="1300" fill="#580006"/><g transform="translate(3000 3000) scale(.78) translate(-4800 -2215)"><path fill="#fff" d="'+LEAF+'"/></g></svg>';
+const ICON='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6000 6000"><rect width="6000" height="6000" rx="1300" fill="#ff0000"/><g transform="translate(3000 3000) scale(.78) translate(-4800 -2215)"><path fill="#ff0000" stroke="#fff" stroke-width="420" stroke-linejoin="round" d="'+LEAF+'"/></g></svg>';
 document.getElementById("brandmark").innerHTML=ICON;
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 
@@ -560,7 +560,7 @@ $("#new").onclick=newGame;$("#again").onclick=newGame;$("#close").onclick=()=>$(
 
 
 /* ---------- offline mode ---------- */
-const OFF_CACHE="canada-quiz-v1.7.2",D3_URL="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js";
+const OFF_CACHE="canada-quiz-v1.7.3",D3_URL="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js";
 const APP_FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-32.png"];
 const abs=f=>new URL(f,location.href).href;
 async function offCheck(){

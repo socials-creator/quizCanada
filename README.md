@@ -1,4 +1,4 @@
-# Canada Map Quiz v1.7.2
+# Canada Map Quiz v1.7.3
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
@@ -44,3 +44,6 @@ Needs internet on first load (d3 and province outlines load from jsDelivr); late
 
 ## v1.7.2
 - App icon red changed to #580006, matching the very low brightness of #06038D, to avoid the iOS dark-icon conversion to black.
+
+## v1.7.3
+- App icon redesigned: white maple-leaf outline on #FF0000 (hollow leaf, much less solid white) to avoid the iOS dark-icon conversion to black.
