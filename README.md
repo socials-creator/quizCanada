@@ -1,4 +1,4 @@
-# Canada Map Quiz v1.5
+# Canada Map Quiz v1.6
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
@@ -29,5 +29,8 @@ Needs internet on first load (d3 and province outlines load from jsDelivr); late
 - Laptop/tablet layout: stats and controls on the left, challenge and messages on the right, map fills the middle; no page scrolling.
 - Mobile: edge-to-edge map and more compact controls.
 - 25 airports and 25 capitals and major cities.
-- Phones: a ⤢ button opens a full-screen map (rotated sideways when the phone is upright) with a top bar for the challenge, score, Skip and Close.
 - Icons trimmed to icon-180.png (iPhone Home Screen) and icon-32.png (browser tab). Android install icons were removed.
+
+## v1.6
+- Removed the full-screen map option.
+- Mobile map is back in a rounded box with side margins, and the box is taller.
