@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.4">
+<meta name="version" content="1.5">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -84,6 +84,52 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:24}
 @media (max-width:520px){.hero h1{font-size:26px}.prompt strong{font-size:22px}.stats strong{font-size:18px}.btn{padding:10px 16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.side{display:contents}.keys{display:none}
+#game{display:flex;flex-direction:column}
+.bar{order:1}.stats{order:2}.progress{order:3}.prompt{order:4}.mapbox{order:5}.foot{order:6}
+.lbl-leader{stroke:var(--ink);stroke-width:1.3px;opacity:.55;vector-effect:non-scaling-stroke;pointer-events:none}
+@media (max-width:859px){
+ .shell{padding:6px 10px 36px}
+ header{padding:4px 0 10px}
+ .brand{font-size:18px}.brand svg{width:34px;height:34px}
+ .hero{padding:18px 16px}
+ .stats{gap:6px}.stats div{padding:6px 4px}.stats strong{font-size:17px}
+ .prompt{padding:10px 12px}.prompt strong{font-size:21px}
+ .mapbox{margin:0 -10px;border-radius:0;border-left:0;border-right:0;box-shadow:none}
+ .bar{gap:8px}.bar .title{font-size:16px}
+}
+@media (min-width:860px) and (min-height:460px){
+ html,body{height:100%;overflow:hidden}
+ .shell{height:100vh;height:100dvh;max-width:1600px;display:flex;flex-direction:column;padding:6px 18px 16px;box-sizing:border-box}
+ header{flex:none;padding:4px 0 10px}
+ #home,#game{flex:1;min-height:0}
+ #home{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.1fr);gap:28px;align-items:center;max-width:1100px;margin:0 auto;width:100%}
+ #home .hero{margin:0;padding:30px 28px}#home .hero h1{font-size:36px}
+ #home .tip{grid-column:1/-1;margin:0}
+ #game{display:grid;grid-template-columns:230px minmax(0,1fr) 270px;grid-template-rows:minmax(0,1fr);gap:16px}
+ .side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto}
+ .bar,.stats,.progress,.prompt,.foot,.mapbox{order:0}
+ .bar{flex-direction:column;align-items:stretch;margin:0;gap:10px}.bar .title{flex:none;font-size:20px}.bar select{width:100%;min-width:0}.bar .btn{width:100%}
+ .stats{grid-template-columns:1fr 1fr;gap:10px;margin:0}.stats div{padding:14px 8px}.stats strong{font-size:26px}
+ .progress{margin:0;flex:none}
+ .mapbox{height:100%;min-height:0;margin:0}
+ svg#map{height:100%;aspect-ratio:auto}
+ .prompt{flex-direction:column;align-items:stretch;gap:14px;padding:18px;margin:0}.prompt strong{font-size:30px}.prompt .btn{width:100%}
+ .foot{flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0;font-size:14px}
+ .keys{display:block;padding:14px 16px}.keys p{margin:6px 0 0;font-size:13px;color:var(--mut)}.keys kbd{border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--bg);font-size:12px}
+}
+
+#zf{display:none}.hud{display:none}
+@media (max-width:859px){#zf{display:block}}
+body.fs{overflow:hidden}
+.mapbox.full{position:fixed;z-index:18;margin:0;border-radius:0;border:0;box-shadow:none}
+.mapbox.full .hud{display:flex;position:absolute;top:0;left:0;right:0;height:46px;box-sizing:border-box;align-items:center;gap:10px;padding:0 10px;background:var(--card);border-bottom:1px solid var(--line);z-index:2}
+.hud strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px}.hud span{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hud .btn{padding:6px 14px}.hud .icon-btn{width:34px;height:34px;font-size:15px}
+.mapbox.full svg#map{margin-top:46px;height:calc(100% - 46px);aspect-ratio:auto}
+@media (max-width:859px) and (orientation:portrait){.mapbox.full{top:0;left:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+@media (max-width:859px) and (orientation:landscape){.mapbox.full{inset:0;width:auto;height:auto}}
 </style>
 </head>
 <body>
@@ -94,40 +140,46 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 </header>
 
 <section id="home">
-  <div class="hero"><h1>Learn Canada,<br>one tap at a time</h1><p>Map quizzes for provinces, capitals and airports.</p><div class="chips"><span>13 regions</span><span>21 cities</span><span>20 airports</span></div></div>
+  <div class="hero"><h1>Learn Canada,<br>one tap at a time</h1><p>Map quizzes for provinces, capitals and airports.</p><div class="chips"><span>13 regions</span><span>25 cities</span><span>25 airports</span></div></div>
   <nav class="menu">
     <button class="card mcard" data-mode="prov"><span class="ic">🗺️</span><span><strong>Provinces &amp; Territories</strong><small>Find all 10 provinces and 3 territories</small></span><span class="pill">13</span></button>
 <!-- Suburbs mode is switched off for now (code kept in the script):
     <button class="card mcard" data-mode="sub"><span class="ic">🏘️</span><span><strong>Suburbs</strong><small>Place the suburbs of Canada’s 10 most populous cities</small></span><span class="ch">›</span></button>
 -->
-    <button class="card mcard" data-mode="cap"><span class="ic">📍</span><span><strong>Capitals &amp; Major Cities</strong><small>Ottawa, 13 capitals and 7 other major cities</small></span><span class="pill">21</span></button>
-    <button class="card mcard" data-mode="air"><span class="ic">✈️</span><span><strong>Airports</strong><small>Tap the location of 20 major airports</small></span><span class="pill">20</span></button>
+    <button class="card mcard" data-mode="cap"><span class="ic">📍</span><span><strong>Capitals &amp; Major Cities</strong><small>Ottawa, 13 capitals and 11 other major cities</small></span><span class="pill">25</span></button>
+    <button class="card mcard" data-mode="air"><span class="ic">✈️</span><span><strong>Airports</strong><small>Tap the location of 25 major airports</small></span><span class="pill">25</span></button>
   </nav>
   <p class="tip">Tip: press 1–3 to open a mode, or ⓘ for how it works.</p>
 </section>
 
 <section id="game" class="hidden">
-  <div class="bar">
-    <button class="btn sec" id="back">‹ Menu</button><span class="title" id="mtitle"></span>
-    <select id="city" class="hidden" aria-label="Choose a city"></select>
-    <button class="btn" id="new">New game</button>
-  </div>
-  <div class="stats">
-    <div class="card"><small>Found</small><strong id="sf">0</strong></div>
-    <div class="card"><small>Missed</small><strong id="sm">0 / 5</strong></div>
-    <div class="card"><small>Remaining</small><strong id="sr">0</strong></div>
-    <div class="card"><small>Time</small><strong id="st">0:00</strong></div>
-  </div>
-  <div class="progress"><i id="pb"></i></div>
-  <div class="card prompt">
-    <div><span class="eyebrow" id="pk">Find this region</span><strong id="pn">Press New game</strong><small id="ph"></small></div>
-    <button class="btn sec" id="skip" disabled>Skip →</button>
+  <div class="side l">
+    <div class="bar">
+      <button class="btn sec" id="back">‹ Menu</button><span class="title" id="mtitle"></span>
+      <select id="city" class="hidden" aria-label="Choose a city"></select>
+      <button class="btn" id="new">New game</button>
+    </div>
+    <div class="stats">
+      <div class="card"><small>Found</small><strong id="sf">0</strong></div>
+      <div class="card"><small>Missed</small><strong id="sm">0 / 5</strong></div>
+      <div class="card"><small>Remaining</small><strong id="sr">0</strong></div>
+      <div class="card"><small>Time</small><strong id="st">0:00</strong></div>
+    </div>
+    <div class="progress"><i id="pb"></i></div>
   </div>
   <div class="mapbox">
     <svg id="map" viewBox="0 0 900 620" role="img" aria-label="Interactive map"></svg>
-    <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zr" aria-label="Reset view">⤾</button><button id="zo" aria-label="Zoom out">−</button></div>
+    <div class="hud"><strong id="hp"></strong><span id="hs"></span><button class="btn sec" id="hskip">Skip</button><button class="icon-btn" id="hx" aria-label="Close full screen">✕</button></div>
+    <div class="zoom"><button id="zf" aria-label="Full screen map">⤢</button><button id="zi" aria-label="Zoom in">+</button><button id="zr" aria-label="Reset view">⤾</button><button id="zo" aria-label="Zoom out">−</button></div>
   </div>
-  <div class="foot"><span id="msg">Choose New game to begin</span><span id="best"></span></div>
+  <div class="side r">
+    <div class="card prompt">
+      <div><span class="eyebrow" id="pk">Find this region</span><strong id="pn">Press New game</strong><small id="ph"></small></div>
+      <button class="btn sec" id="skip" disabled>Skip →</button>
+    </div>
+    <div class="foot"><span id="msg">Choose New game to begin</span><span id="best"></span></div>
+    <div class="card keys"><span class="eyebrow">Keys</span><p><kbd>N</kbd> new game · <kbd>S</kbd> skip · <kbd>M</kbd> menu · <kbd>I</kbd> info</p><p>Scroll or pinch to zoom, drag to pan.</p></div>
+  </div>
 </section>
 </div>
 
@@ -135,14 +187,14 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <aside class="drawer hidden" id="drawer" aria-label="Information">
 <button class="icon-btn x" id="dclose" aria-label="Close information">✕</button>
 <span class="eyebrow">Canada Map Quiz</span><h2>How to play</h2>
-<p>Read the challenge card, then tap the matching place on the map. Pinch or use the + / − buttons to zoom and drag to pan, which helps with small places like Prince Edward Island.</p>
+<p>Read the challenge card, then tap the matching place on the map. Pinch or use the + / − buttons to zoom and drag to pan, which helps with small places like Prince Edward Island. On a phone, the ⤢ button opens a full-screen map (turned sideways when your phone is upright) with the challenge and score on a bar at the top.</p>
 <ul><li>A correct tap turns the place green (or drops a green dot).</li><li>A wrong tap or a skip counts as a miss, and the right answer is revealed in red.</li><li>A round ends when everything is found or after <b>5 misses</b>.</li><li>Your time and score are shown at the end. Your best score for each mode (and each city) is saved on this device.</li></ul>
 <h3>Modes</h3>
 <ul>
 <li><b>Provinces &amp; Territories:</b> 10 provinces and 3 territories, shown with their 2-letter codes (for example Ontario (ON)).</li>
 <!-- <li><b>Suburbs:</b> choose one of the 10 most populous cities, then tap where each suburb or neighbourhood is. There is no street map: you see a grid of 10 km squares with downtown marked, north is up. A tap counts if it is within about 10% of the map’s half-height of the real spot (3.5 to 5 km).</li> -->
-<li><b>Capitals &amp; Major Cities:</b> Ottawa, the 13 provincial and territorial capitals, plus 7 other major cities (Vancouver, Calgary, Montréal, Saskatoon, London, Moncton, Thunder Bay). You see only the city name; the province or territory is shown after you answer. A tap counts within 100 km of the city, and only if that city is the closest one in the quiz to your tap.</li>
-<li><b>Airports:</b> 20 major airports (Toronto, Vancouver, Montréal, Calgary, Edmonton, Ottawa, Winnipeg, Halifax, Québec City, St. John’s, Saskatoon, Regina, Moncton, Whitehorse, Iqaluit, Kelowna, Thunder Bay, Yellowknife, Gander and Prince George). A tap counts within 100 km of the airport, and only if it is the closest airport in the quiz to your tap.</li></ul>
+<li><b>Capitals &amp; Major Cities:</b> Ottawa, the 13 provincial and territorial capitals, plus 11 other major cities (Vancouver, Calgary, Montréal, Saskatoon, London, Moncton, Thunder Bay, Kelowna, Lethbridge, Sudbury, Sherbrooke). You see only the city name; the province or territory is shown after you answer. A tap counts within 100 km of the city, and only if that city is the closest one in the quiz to your tap.</li>
+<li><b>Airports:</b> 25 major airports (Toronto, Vancouver, Montréal, Calgary, Edmonton, Ottawa, Winnipeg, Halifax, Québec City, St. John’s, Saskatoon, Regina, Moncton, Whitehorse, Iqaluit, Kelowna, Thunder Bay, Yellowknife, Gander, Prince George, Victoria, Fort McMurray, Sudbury, Goose Bay and Fredericton). A tap counts within 100 km of the airport, and only if it is the closest airport in the quiz to your tap.</li></ul>
 <h3>Shortcuts</h3>
 <p><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> open a mode · <kbd>N</kbd> new game · <kbd>S</kbd> skip · <kbd>M</kbd> menu · <kbd>I</kbd> this panel · <kbd>Esc</kbd> close</p>
 <h3>Use it on iPhone</h3>
@@ -158,7 +210,7 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <h3>Your data</h3>
 <p class="note">Best scores and the cached outlines stay in this browser only.</p>
 <button class="btn sec" id="resetbest">Clear my best scores</button>
-<p class="note" style="margin-top:18px">Canada Map Quiz · v1.4</p>
+<p class="note" style="margin-top:18px">Canada Map Quiz · v1.5</p>
 </aside>
 <div class="overlay hidden" id="ov"><div class="card rc">
   <div style="font-size:42px" id="ri">🎉</div><span class="eyebrow">Round complete</span><h2 id="rt">Well played!</h2>
@@ -199,11 +251,16 @@ const AIR=[ // name, IATA, place, [lon,lat]
 ["Thunder Bay Int’l","YQT","Thunder Bay, ON",[-89.324,48.372]],
 ["Yellowknife","YZF","Yellowknife, NT",[-114.440,62.463]],
 ["Gander Int’l","YQX","Gander, NL",[-54.568,48.937]],
-["Prince George","YXS","Prince George, BC",[-122.679,53.889]]];
+["Prince George","YXS","Prince George, BC",[-122.679,53.889]],
+["Victoria Int’l","YYJ","Sidney, BC",[-123.426,48.647]],
+["Fort McMurray Int’l","YMM","Fort McMurray, AB",[-111.222,56.653]],
+["Greater Sudbury","YSB","Sudbury, ON",[-80.799,46.625]],
+["Goose Bay","YYR","Happy Valley-Goose Bay, NL",[-60.426,53.319]],
+["Fredericton Int’l","YFC","Fredericton, NB",[-66.537,45.869]]];
 const AIR_R=100; // tap radius, km
 const PLACES=[ // name, province/territory, [lon,lat], isCapital
 ["Victoria","British Columbia",[-123.366,48.428],1],["Edmonton","Alberta",[-113.491,53.546],1],["Regina","Saskatchewan",[-104.618,50.445],1],["Winnipeg","Manitoba",[-97.139,49.895],1],["Toronto","Ontario",[-79.383,43.653],1],["Québec City","Quebec",[-71.208,46.814],1],["Fredericton","New Brunswick",[-66.643,45.964],1],["Halifax","Nova Scotia",[-63.575,44.649],1],["Charlottetown","Prince Edward Island",[-63.126,46.238],1],["St. John’s","Newfoundland and Labrador",[-52.713,47.561],1],["Whitehorse","Yukon",[-135.056,60.721],1],["Yellowknife","Northwest Territories",[-114.371,62.454],1],["Iqaluit","Nunavut",[-68.519,63.747],1],["Ottawa","Ontario (national capital)",[-75.697,45.421],1],
-["Vancouver","British Columbia",[-123.121,49.283],0],["Calgary","Alberta",[-114.057,51.045],0],["Montréal","Quebec",[-73.567,45.502],0],["Saskatoon","Saskatchewan",[-106.670,52.131],0],["London","Ontario",[-81.233,42.984],0],["Moncton","New Brunswick",[-64.778,46.088],0],["Thunder Bay","Ontario",[-89.247,48.382],0]];
+["Vancouver","British Columbia",[-123.121,49.283],0],["Calgary","Alberta",[-114.057,51.045],0],["Montréal","Quebec",[-73.567,45.502],0],["Saskatoon","Saskatchewan",[-106.670,52.131],0],["London","Ontario",[-81.233,42.984],0],["Moncton","New Brunswick",[-64.778,46.088],0],["Thunder Bay","Ontario",[-89.247,48.382],0],["Kelowna","British Columbia",[-119.496,49.888],0],["Lethbridge","Alberta",[-112.845,49.693],0],["Sudbury","Ontario",[-80.993,46.490],0],["Sherbrooke","Quebec",[-71.892,45.404],0]];
 const CAP_R=100; // tap radius, km
 const CITIES={ // top 10 by city population (2021 census); suburb: name, lat, lon
 "Toronto":{c:[-79.383,43.653],V:35,s:[["Scarborough",43.773,-79.257],["Etobicoke",43.654,-79.567],["North York",43.761,-79.411],["East York",43.690,-79.328],["Rexdale",43.730,-79.598],["Don Mills",43.735,-79.346]]},
@@ -234,7 +291,7 @@ $("#theme").onclick=()=>{const r=document.documentElement,dark=matchMedia("(pref
 /* ---------- map ---------- */
 const svg=d3.select("#map");
 const gz=svg.append("g"),gBase=gz.append("g"),gRev=gz.append("g"),gDot=gz.append("g");
-let K=1,proj=null;
+let K=1,proj=null,placed=[];
 const zoom=d3.zoom().scaleExtent([1,40]).on("zoom",e=>{
   K=e.transform.k;gz.attr("transform",e.transform);
   gz.selectAll("[data-r]").attr("r",function(){return this.dataset.r/K});
@@ -289,7 +346,7 @@ async function loadGeo(){
   if(!feats)throw new Error("geo");
   store.set("cmq-geo-v11",feats);
   FEATS=feats;
-  projNat=d3.geoConicConformal().parallels([49,77]).rotate([92,0]).fitExtent([[10,10],[W-10,H-10]],{type:"FeatureCollection",features:FEATS});
+  projNat=d3.geoConicConformal().parallels([49,77]).rotate([92,0]).fitExtent([[6,6],[W-6,H-6]],{type:"FeatureCollection",features:FEATS});
 }
 function ensureGeo(){if(!geoP)geoP=loadGeo().catch(e=>{geoP=null;throw e});return geoP}
 ensureGeo().catch(()=>{});
@@ -322,13 +379,13 @@ function idle(){
 }
 $("#city").onchange=e=>{city=e.target.value||null;stopTimer();G=null;idle();drawBase();showBest()};
 $("#back").onclick=goHome;
-function goHome(){stopTimer();G=null;mode=null;$("#game").classList.add("hidden");$("#home").classList.remove("hidden");$("#ov").classList.add("hidden")}
+function goHome(){fullMap(false);stopTimer();G=null;mode=null;$("#game").classList.add("hidden");$("#home").classList.remove("hidden");$("#ov").classList.add("hidden")}
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>openMode(b.dataset.mode));
 $("#brand").onclick=goHome;
 
 /* draw the static base for the current mode */
 async function drawBase(){
-  gBase.selectAll("*").remove();gRev.selectAll("*").remove();gDot.selectAll("*").remove();resetZoom();
+  gBase.selectAll("*").remove();gRev.selectAll("*").remove();gDot.selectAll("*").remove();placed=[];resetZoom();
   if(mode==="sub"){
     if(!city){proj=null;gBase.append("text").attr("class","tx").attr("x",W/2).attr("y",H/2).attr("text-anchor","middle").style("font-size","15px").text("Choose a city to see its map area");return false}
     const c=CITIES[city],ppk=(H/2)/c.V;
@@ -385,11 +442,31 @@ function showPrompt(){
 }
 function stopTimer(){clearInterval(timer);timer=null}
 
+/* Province code labels: centroid when it fits, otherwise the nearest free spot (usually the sea) with a leader line */
+function provLabel(code){
+  const f=FEATS.find(x=>x.code===code);if(!f)return;
+  const p=d3.geoPath(proj),c=p.centroid(f),big=p.area(f)>900;
+  const near=(x,y)=>placed.some(q=>Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<20);
+  const onLand=(x,y)=>{const ll=proj.invert([x,y]);return FEATS.some(g=>d3.geoContains(g,ll))};
+  let pos=[c[0],c[1]],leader=false;
+  if(!big||near(c[0],c[1])){
+    search:for(const r of [30,46,62,80]){for(const a of [0,45,-45,90,-90,135,-135,180]){
+      const x=c[0]+r*Math.cos(a*Math.PI/180),y=c[1]+r*Math.sin(a*Math.PI/180);
+      if(x<24||x>W-24||y<14||y>H-14)continue;
+      if(!onLand(x,y)&&!near(x,y)){pos=[x,y];leader=true;break search}
+    }}
+  }
+  placed.push(pos);
+  if(leader){
+    gDot.append("line").attr("class","lbl-leader").attr("x1",c[0]).attr("y1",c[1]).attr("x2",pos[0]).attr("y2",pos[1]);
+    gDot.append("circle").attr("class","dot ok mk").attr("data-r",3).attr("r",3/K).attr("cx",c[0]).attr("cy",c[1]);
+  }
+  gDot.append("text").attr("class","lbl").attr("text-anchor","middle").style("font-size",(15/K)+"px").attr("x",pos[0]).attr("y",pos[1]+5/K).text(code);
+}
 function reveal(t,cls){
   if(mode==="prov"){
     gBase.select('[data-id="'+t.id+'"]').classed("ok",cls==="ok").classed("bad",cls==="bad");
-    const f=FEATS.find(x=>x.code===t.id),p=d3.geoPath(proj);
-    if(f&&p.area(f)>350){const [cx,cy]=p.centroid(f);gDot.append("text").attr("class","lbl").attr("text-anchor","middle").style("font-size",(15/K)+"px").attr("x",cx).attr("y",cy+5/K).text(t.id)}
+    provLabel(t.id);
     return;
   }
   const [x,y]=proj(t.ll),right=x>W*0.72;
@@ -435,6 +512,12 @@ function finish(){
 $("#new").onclick=newGame;$("#again").onclick=newGame;$("#close").onclick=()=>$("#ov").classList.add("hidden");
 
 
+/* ---------- full-screen map (phones): rotated to landscape when the phone is upright ---------- */
+let hudT=null;
+function syncHud(){$("#hp").textContent=$("#pn").textContent;$("#hs").textContent="✓ "+$("#sf").textContent+"  ✗ "+$("#sm").textContent+"  "+$("#st").textContent}
+function fullMap(on){document.querySelector(".mapbox").classList.toggle("full",on);document.body.classList.toggle("fs",on);clearInterval(hudT);if(on){syncHud();hudT=setInterval(syncHud,250)}}
+$("#zf").onclick=()=>fullMap(true);$("#hx").onclick=()=>fullMap(false);$("#hskip").onclick=()=>$("#skip").click();
+
 /* ---------- info drawer ---------- */
 function drawer(open){$("#drawer").classList.toggle("hidden",!open);$("#scrim").classList.toggle("hidden",!open)}
 $("#info").onclick=()=>drawer(true);$("#dclose").onclick=()=>drawer(false);$("#scrim").onclick=()=>drawer(false);
@@ -444,7 +527,7 @@ document.addEventListener("keydown",e=>{
   if(e.target.tagName==="SELECT"||e.metaKey||e.ctrlKey)return;
   const k=e.key.toLowerCase();
   if(k==="i"){drawer(true);return}
-  if(k==="escape"){drawer(false);$("#ov").classList.add("hidden");return}
+  if(k==="escape"){drawer(false);fullMap(false);$("#ov").classList.add("hidden");return}
   if(!mode){const m={1:"prov",2:"cap",3:"air"}[k];if(m)openMode(m);return}
   if(k==="n")newGame();else if(k==="s")answer(false,null,true);else if(k==="m")goHome();else if(k==="escape")$("#ov").classList.add("hidden");
 });

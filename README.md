@@ -1,4 +1,4 @@
-# Canada Map Quiz v1.4
+# Canada Map Quiz v1.5
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
@@ -23,3 +23,11 @@ Needs internet on first load (d3 and province outlines load from jsDelivr); late
 - Larger, haloed labels after answering (airport codes, city names, province codes).
 - Capitals mode now includes 7 more major cities (21 places). Airports: 20.
 - Point modes only count a tap if the target is the closest point in the quiz, so nearby places cannot be confused.
+
+## v1.5
+- Province labels no longer overlap: small or crowded provinces get their code in the nearest free spot with a leader line.
+- Laptop/tablet layout: stats and controls on the left, challenge and messages on the right, map fills the middle; no page scrolling.
+- Mobile: edge-to-edge map and more compact controls.
+- 25 airports and 25 capitals and major cities.
+- Phones: a ⤢ button opens a full-screen map (rotated sideways when the phone is upright) with a top bar for the challenge, score, Skip and Close.
+- Icons trimmed to icon-180.png (iPhone Home Screen) and icon-32.png (browser tab). Android install icons were removed.
