@@ -1,4 +1,4 @@
-# Canada Map Quiz v1.7
+# Canada Map Quiz v1.7.1
 Static web app: provinces & territories, suburbs of the 10 largest cities, 10 airports.
 Deploy: upload all files to a GitHub repo root, then Settings > Pages > Deploy from branch > main / (root).
 iPhone: open the Pages URL in Safari > Share > Add to Home Screen.
@@ -38,3 +38,6 @@ Needs internet on first load (d3 and province outlines load from jsDelivr); late
 ## v1.7
 - New Outlines mode: guess the province or territory from its shape (4 choices).
 - Offline button (⬇) in the header: saves app files, map library and outlines for offline use and shows status.
+
+## v1.7.1
+- App icon: deep red (#8D0306) on a full-bleed, fully opaque square (no transparent corners), so iOS dark/tinted Home Screen icons are not turned black.
