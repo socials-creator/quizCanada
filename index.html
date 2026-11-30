@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Canada Map Quiz</title>
-<meta name="version" content="1.7.3">
+<meta name="version" content="1.7.4">
 <meta name="theme-color" content="#d52b1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -134,6 +134,7 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 .offlist{list-style:none;padding:0;margin:12px 0 4px;text-align:left}.offlist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.offlist li span:last-child{font-weight:700}
 #offov .rc .btn{margin:8px 4px 0}
 @media (min-width:860px) and (min-height:460px){.opts{order:2;grid-template-columns:1fr}#skip{order:3}}
+@media (max-width:859px){.lbl{stroke:none;paint-order:normal}.lbl.on{fill:#fff}}
 </style>
 </head>
 <body>
@@ -218,7 +219,7 @@ svg#map{display:block;width:100%;height:auto;aspect-ratio:900/620;touch-action:n
 <h3>Your data</h3>
 <p class="note">Best scores and the cached outlines stay in this browser only.</p>
 <button class="btn sec" id="resetbest">Clear my best scores</button>
-<p class="note" style="margin-top:18px">Canada Map Quiz · v1.7.3</p>
+<p class="note" style="margin-top:18px">Canada Map Quiz · v1.7.4</p>
 </aside>
 <div class="overlay hidden" id="offov"><div class="card rc">
   <div style="font-size:40px">📶</div><span class="eyebrow">Offline mode</span><h2 id="offt">Checking…</h2>
@@ -308,10 +309,11 @@ $("#theme").onclick=()=>{const r=document.documentElement,dark=matchMedia("(pref
 const svg=d3.select("#map");
 const gz=svg.append("g"),gBase=gz.append("g"),gRev=gz.append("g"),gDot=gz.append("g");
 let K=1,proj=null,placed=[];
+const LS=()=>matchMedia("(max-width:859px)").matches?1.25:1; // label size factor on phones
 const zoom=d3.zoom().scaleExtent([1,40]).on("zoom",e=>{
   K=e.transform.k;gz.attr("transform",e.transform);
   gz.selectAll("[data-r]").attr("r",function(){return this.dataset.r/K});
-  gz.selectAll(".tx").style("font-size",(11/K)+"px");gz.selectAll(".lbl").style("font-size",(16/K)+"px");
+  gz.selectAll(".tx").style("font-size",(11/K)+"px");gz.selectAll(".lbl").style("font-size",function(){return (this.dataset.fs*LS()/K)+"px"});
 });
 svg.call(zoom);
 $("#zi").onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.6);
@@ -465,7 +467,7 @@ function stopTimer(){clearInterval(timer);timer=null}
 function provLabel(code){
   const f=FEATS.find(x=>x.code===code);if(!f)return;
   const p=d3.geoPath(proj),c=p.centroid(f),big=p.area(f)>900;
-  const near=(x,y)=>placed.some(q=>Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<20);
+  const near=(x,y)=>placed.some(q=>Math.abs(q[0]-x)<36*LS()&&Math.abs(q[1]-y)<20*LS());
   const onLand=(x,y)=>{const ll=proj.invert([x,y]);return FEATS.some(g=>d3.geoContains(g,ll))};
   let pos=[c[0],c[1]],leader=false;
   if(!big||near(c[0],c[1])){
@@ -480,7 +482,7 @@ function provLabel(code){
     gDot.append("line").attr("class","lbl-leader").attr("x1",c[0]).attr("y1",c[1]).attr("x2",pos[0]).attr("y2",pos[1]);
     gDot.append("circle").attr("class","dot ok mk").attr("data-r",3).attr("r",3/K).attr("cx",c[0]).attr("cy",c[1]);
   }
-  gDot.append("text").attr("class","lbl").attr("text-anchor","middle").style("font-size",(15/K)+"px").attr("x",pos[0]).attr("y",pos[1]+5/K).text(code);
+  gDot.append("text").attr("class","lbl"+(leader?"":" on")).attr("data-fs",15).attr("text-anchor","middle").style("font-size",(15*LS()/K)+"px").attr("x",pos[0]).attr("y",pos[1]+5/K).text(code);
 }
 /* Outlines mode: one province drawn on its own, four answer choices */
 function showOutline(){
@@ -501,7 +503,7 @@ function reveal(t,cls){
   if(mode==="out"){
     gBase.select(".outshape").classed("ok",cls==="ok").classed("bad",cls==="bad");
     const [cx,cy]=d3.geoPath(G.pr).centroid(FEATS.find(x=>x.code===t.id));
-    gDot.append("text").attr("class","lbl").attr("text-anchor","middle").style("font-size",(20/K)+"px").attr("x",cx).attr("y",cy+6/K).text(t.short);
+    gDot.append("text").attr("class","lbl on").attr("data-fs",20).attr("text-anchor","middle").style("font-size",(20*LS()/K)+"px").attr("x",cx).attr("y",cy+6/K).text(t.short);
     return;
   }
   if(mode==="prov"){
@@ -511,7 +513,7 @@ function reveal(t,cls){
   }
   const [x,y]=proj(t.ll),right=x>W*0.72;
   gDot.append("circle").attr("class","dot mk "+cls).attr("data-r",8).attr("r",8/K).attr("cx",x).attr("cy",y);
-  gDot.append("text").attr("class","lbl").attr("text-anchor",right?"end":"start").style("font-size",(16/K)+"px").attr("x",x+(right?-13:13)/K).attr("y",y+5/K).text(mode==="air"?t.id:t.short);
+  gDot.append("text").attr("class","lbl").attr("data-fs",16).attr("text-anchor",right?"end":"start").style("font-size",(16*LS()/K)+"px").attr("x",x+(right?-13:13)/K).attr("y",y+5/K).text(mode==="air"?t.id:t.short);
 }
 function answer(ok,tapped,skipped){
   if(!G||G.done||G.lock)return;
@@ -560,7 +562,7 @@ $("#new").onclick=newGame;$("#again").onclick=newGame;$("#close").onclick=()=>$(
 
 
 /* ---------- offline mode ---------- */
-const OFF_CACHE="canada-quiz-v1.7.3",D3_URL="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js";
+const OFF_CACHE="canada-quiz-v1.7.4",D3_URL="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js";
 const APP_FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-32.png"];
 const abs=f=>new URL(f,location.href).href;
 async function offCheck(){
